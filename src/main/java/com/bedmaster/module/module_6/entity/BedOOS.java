@@ -1,19 +1,15 @@
-package com.bedmaster.evs.entity;
+package com.bedmaster.module.module_6.entity;
 
-import com.bedmaster.evs.enums.OOSReason;
-import com.bedmaster.evs.enums.OOSStatus;
+import com.bedmaster.module.module_6.enums.OOSReason;
+import com.bedmaster.module.module_6.enums.OOSStatus;
 import jakarta.persistence.*;
-import lombok.Builder;
-import lombok.Data;
-
+import lombok.*;
 import java.time.Instant;
 
 @Entity
 @Table(name = "BedOOS")
-@Data
-@Builder
+@Data @Builder @NoArgsConstructor @AllArgsConstructor
 public class BedOOS {
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long oosID;
@@ -39,5 +35,4 @@ public class BedOOS {
 
     @Version
     private Long version;
-
 }

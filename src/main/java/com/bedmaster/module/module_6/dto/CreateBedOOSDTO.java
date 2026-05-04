@@ -1,6 +1,6 @@
-package com.bedmaster.evs.dto;
+package com.bedmaster.module.module_6.dto;
 
-import com.bedmaster.evs.enums.OOSReason;
+import com.bedmaster.module.module_6.enums.OOSReason;
 import jakarta.validation.constraints.*;
 
 public record CreateBedOOSDTO(

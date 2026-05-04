@@ -1,7 +1,7 @@
-package com.bedmaster.evs.repository;
+package com.bedmaster.module.module_6.repository;
 
-import com.bedmaster.evs.entity.CleanRequest;
-import com.bedmaster.evs.enums.CleanStatus;
+import com.bedmaster.module.module_6.entity.CleanRequest;
+import com.bedmaster.module.module_6.enums.CleanStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;

@@ -1,7 +1,7 @@
-package com.bedmaster.evs.dto;
+package com.bedmaster.module.module_6.dto;
 
-import com.bedmaster.evs.enums.OOSReason;
-import com.bedmaster.evs.enums.OOSStatus;
+import com.bedmaster.module.module_6.enums.OOSReason;
+import com.bedmaster.module.module_6.enums.OOSStatus;
 
 import java.time.Instant;
 
@@ -14,3 +14,4 @@ public record BedOOSResponseDTO(
         OOSStatus status,
         String notes
 ) {}
+

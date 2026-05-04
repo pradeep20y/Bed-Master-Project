@@ -1,7 +1,7 @@
 
-package com.bedmaster.evs.dto;
+package com.bedmaster.module.module_6.dto;
 
-import com.bedmaster.evs.enums.CleanRequestType;
+import com.bedmaster.module.module_6.enums.CleanRequestType;
 import jakarta.validation.constraints.*;
 
 public record CreateCleanRequestDTO(

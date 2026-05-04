@@ -1,0 +1,28 @@
+package com.bedmaster.module.module_6.controller;
+import com.bedmaster.module.module_6.dto.*;
+import com.bedmaster.module.module_6.service.CleanRequestService;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping("/api/clean-requests")
+@RequiredArgsConstructor
+public class CleanRequestController {
+    private final CleanRequestService cleanRequestService;
+
+    @PostMapping
+    public ResponseEntity<CleanRequestResponseDTO> create(@Valid @RequestBody CreateCleanRequestDTO dto) {
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(cleanRequestService.createCleanRequest(dto));
+    }
+
+    @PostMapping("/{id}/complete")
+    public ResponseEntity<CleanRequestResponseDTO> complete(
+            @PathVariable Long id,
+            @Valid @RequestBody CompleteCleanDTO dto) {
+        return ResponseEntity.ok(cleanRequestService.completeClean(id, dto));
+    }
+}
