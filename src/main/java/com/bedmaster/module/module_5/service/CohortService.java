@@ -2,6 +2,7 @@ package com.bedmaster.module.module_5.service;
 
 import com.bedmaster.module.module_5.dto.BedCandidateDTO;
 import com.bedmaster.module.module_5.dto.BedMatchResponse;
+import com.bedmaster.module.module_5.enums.UnitType;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
@@ -30,16 +31,21 @@ public class CohortService {
             List<String> attrs = bed.getAttributes() == null ? new ArrayList<>()
                     : bed.getAttributes().stream().map(String::toLowerCase).toList();
 
-            String unit = bed.getUnitType() == null ? "" : bed.getUnitType().toLowerCase();
+            // use enum's toRoutingValue() for consistent unit type comparison
+            String unit = bed.getUnitType() != null
+                    ? bed.getUnitType().toRoutingValue().toLowerCase()
+                    : "general";
 
+            // isolation cohort — bed has negative pressure or single room
             if (attrs.contains("negativepressure") || attrs.contains("singleroom"))
                 isolationCohort.add(bed.getBedId());
 
+            // ward grouping using normalized enum values
             if (unit.contains("icu"))
                 icuCohort.add(bed.getBedId());
-            else if (unit.contains("pediatric") || unit.contains("child"))
+            else if (unit.contains("pediatric"))
                 pedsCohort.add(bed.getBedId());
-            else if (unit.contains("maternity") || unit.contains("labor") || unit.contains("ob"))
+            else if (unit.contains("maternity"))
                 maternityCohort.add(bed.getBedId());
             else
                 generalCohort.add(bed.getBedId());

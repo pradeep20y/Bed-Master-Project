@@ -33,11 +33,9 @@ public class RoutingPayloadController {
     // POST /admission/{requestId}/find-safe-beds
     @PostMapping("/admission/{requestId}/find-safe-beds")
     public ResponseEntity<Map<String, Object>> findSafeBeds(
-            @PathVariable Long requestId,
-            @RequestBody List<BedCandidateDTO> availableBeds) {
-
+            @PathVariable Long requestId) {
         Map<String, Object> result =
-                routingPayloadService.findSafeBedsForRequest(requestId, availableBeds);
+                routingPayloadService.findSafeBedsForRequest(requestId);
         return ResponseEntity.ok(result);
     }
     // ──────────────────────────────────────────────────────────────────
