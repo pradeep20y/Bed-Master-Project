@@ -3,6 +3,8 @@ package com.bedmaster.module.module_7.service;
 import com.bedmaster.module.common.events.BedReleasedEvent;
 import com.bedmaster.module.common.exceptions.BusinessRuleViolationException;
 import com.bedmaster.module.common.exceptions.ResourceNotFoundException;
+import com.bedmaster.module.module_1.annotation.AuditLog;
+import com.bedmaster.module.module_1.entity.UserRole;
 import com.bedmaster.module.module_7.dto.BedReleaseRequestDTO;
 import com.bedmaster.module.module_7.dto.BedReleaseResponseDTO;
 import com.bedmaster.module.module_7.entity.BedRelease;
@@ -37,6 +39,7 @@ public class BedReleaseService {
         this.mapper = mapper;
     }
 
+    @AuditLog(action = "BED_RELEASE_CREATE")
     @Transactional
     public BedReleaseResponseDTO createRelease(BedReleaseRequestDTO dto) {
         DischargePlan plan = dischargePlanRepository.findByStayID(dto.getStayID())
@@ -59,15 +62,18 @@ public class BedReleaseService {
 
         BedRelease saved = bedReleaseRepository.save(release);
 
-        // TODO: replace saved.getStayID() used as evsStaffId with the actual EVS staff ID
-        // once a staff lookup is available for this unit.
-        eventPublisher.publishEvent(
-            new BedReleasedEvent(this, saved.getStayID(), saved.getBedID(), saved.getStayID())
-        );
+        eventPublisher.publishEvent(new BedReleasedEvent(
+            this,
+            saved.getStayID(),
+            saved.getBedID(),
+            dto.getUnitId(),
+            List.of(UserRole.ROLE_EVS)
+        ));
 
         return mapper.toResponseDTO(saved);
     }
 
+    @AuditLog(action = "BED_RELEASE_READ_ALL")
     @Transactional(readOnly = true)
     public List<BedReleaseResponseDTO> getAll() {
         return bedReleaseRepository.findAll()
@@ -76,6 +82,7 @@ public class BedReleaseService {
                 .collect(Collectors.toList());
     }
 
+    @AuditLog(action = "BED_RELEASE_READ")
     @Transactional(readOnly = true)
     public BedReleaseResponseDTO getById(Long id) {
         BedRelease release = bedReleaseRepository.findById(id)
@@ -83,6 +90,7 @@ public class BedReleaseService {
         return mapper.toResponseDTO(release);
     }
 
+    @AuditLog(action = "BED_RELEASE_DELETE")
     @Transactional
     public void delete(Long id) {
         if (!bedReleaseRepository.existsById(id)) {

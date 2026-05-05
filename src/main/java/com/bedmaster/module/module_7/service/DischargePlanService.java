@@ -3,6 +3,8 @@ package com.bedmaster.module.module_7.service;
 import com.bedmaster.module.common.events.DischargeCompletedEvent;
 import com.bedmaster.module.common.exceptions.BusinessRuleViolationException;
 import com.bedmaster.module.common.exceptions.ResourceNotFoundException;
+import com.bedmaster.module.module_1.annotation.AuditLog;
+import com.bedmaster.module.module_1.entity.UserRole;
 import com.bedmaster.module.module_7.dto.DischargePlanRequestDTO;
 import com.bedmaster.module.module_7.dto.DischargePlanResponseDTO;
 import com.bedmaster.module.module_7.entity.DischargePlan;
@@ -31,6 +33,7 @@ public class DischargePlanService {
         this.mapper = mapper;
     }
 
+    @AuditLog(action = "DISCHARGE_PLAN_CREATE")
     @Transactional
     public DischargePlanResponseDTO createPlan(DischargePlanRequestDTO dto) {
         repository.findByStayID(dto.getStayID()).ifPresent(existing -> {
@@ -41,6 +44,7 @@ public class DischargePlanService {
         return mapper.toResponseDTO(saved);
     }
 
+    @AuditLog(action = "DISCHARGE_PLAN_READ_ALL")
     @Transactional(readOnly = true)
     public List<DischargePlanResponseDTO> getAllPlans() {
         return repository.findAll()
@@ -49,6 +53,7 @@ public class DischargePlanService {
                 .collect(Collectors.toList());
     }
 
+    @AuditLog(action = "DISCHARGE_PLAN_READ")
     @Transactional(readOnly = true)
     public DischargePlanResponseDTO getPlanById(Long id) {
         DischargePlan plan = repository.findById(id)
@@ -56,6 +61,7 @@ public class DischargePlanService {
         return mapper.toResponseDTO(plan);
     }
 
+    @AuditLog(action = "DISCHARGE_PLAN_UPDATE")
     @Transactional
     public DischargePlanResponseDTO updatePlan(Long id, DischargePlanRequestDTO dto) {
         DischargePlan plan = repository.findById(id)
@@ -69,17 +75,19 @@ public class DischargePlanService {
 
         DischargePlan saved = repository.save(plan);
 
-        // TODO: replace second saved.getStayID() with the actual responsible user ID
-        // once a user/staff lookup is available (bed manager or charge nurse for this stay).
         if (DischargeStatus.COMPLETED == saved.getStatus()) {
-            eventPublisher.publishEvent(
-                new DischargeCompletedEvent(this, saved.getStayID(), saved.getStayID())
-            );
+            eventPublisher.publishEvent(new DischargeCompletedEvent(
+                this,
+                saved.getStayID(),
+                dto.getUnitId(),
+                List.of(UserRole.ROLE_CHARGE_NURSE, UserRole.ROLE_BED_MANAGER)
+            ));
         }
 
         return mapper.toResponseDTO(saved);
     }
 
+    @AuditLog(action = "DISCHARGE_PLAN_DELETE")
     @Transactional
     public void deletePlan(Long id) {
         if (!repository.existsById(id)) {
@@ -88,6 +96,7 @@ public class DischargePlanService {
         repository.deleteById(id);
     }
 
+    @AuditLog(action = "DISCHARGE_PLAN_DELETE_ALL")
     @Transactional
     public void deleteAllPlans() {
         repository.deleteAll();

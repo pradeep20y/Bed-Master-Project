@@ -1,6 +1,7 @@
 package com.bedmaster.module.module_9.listener;
 
 import com.bedmaster.module.common.events.DischargeCompletedEvent;
+import com.bedmaster.module.module_1.repository.UserUnitRepository;
 import com.bedmaster.module.module_9.enums.Category;
 import com.bedmaster.module.module_9.service.NotificationService;
 import org.springframework.stereotype.Component;
@@ -13,22 +14,23 @@ import org.springframework.transaction.event.TransactionalEventListener;
 public class DischargeNotificationListener {
 
     private final NotificationService notificationService;
+    private final UserUnitRepository userUnitRepository;
 
-    public DischargeNotificationListener(NotificationService notificationService) {
+    public DischargeNotificationListener(NotificationService notificationService,
+                                         UserUnitRepository userUnitRepository) {
         this.notificationService = notificationService;
+        this.userUnitRepository = userUnitRepository;
     }
 
-    // Fires AFTER the discharge transaction commits successfully.
-    // REQUIRES_NEW opens a fresh transaction for the notification save —
-    // without it, Spring sees the committed transaction synchronization still active
-    // and the save silently does nothing.
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void onDischargeCompleted(DischargeCompletedEvent event) {
-        notificationService.createNotification(
-            event.getNotifyUserId(),
+        userUnitRepository
+            .findByUnitIdAndUser_RoleIn(event.getUnitId(), event.getTargetRoles())
+            .forEach(userUnit -> notificationService.createNotification(
+                userUnit.getUser().getId(),
                 "Patient Stay #" + event.getStayID() + " discharge completed",
-            Category.DISCHARGE
-        );
+                Category.DISCHARGE
+            ));
     }
 }

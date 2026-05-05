@@ -8,6 +8,7 @@ import java.util.Map;
 public class DischargePlanRequestDTO {
 
     private Long stayID;
+    private Long unitId;
     private LocalDate edd;
     private String disposition;
     private Map<String, Boolean> readinessChecklistJSON;
@@ -15,6 +16,9 @@ public class DischargePlanRequestDTO {
 
     public Long getStayID() { return stayID; }
     public void setStayID(Long stayID) { this.stayID = stayID; }
+
+    public Long getUnitId() { return unitId; }
+    public void setUnitId(Long unitId) { this.unitId = unitId; }
 
     public LocalDate getEdd() { return edd; }
     public void setEdd(LocalDate edd) { this.edd = edd; }

@@ -1,5 +1,6 @@
 package com.bedmaster.module.common.exceptions;
 
+import com.fasterxml.jackson.databind.JsonMappingException;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -7,11 +8,38 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import java.time.LocalDateTime;
+import java.util.HashMap;
+import java.util.Map;
 
 // Intercepts exceptions thrown anywhere in the controller layer and converts them into
 // structured JSON error responses instead of letting Spring return its default HTML error page.
 @RestControllerAdvice()
 public class GlobalExceptionHandler {
+
+    @ExceptionHandler(UserNotFoundException.class)
+    public ResponseEntity<Map<String, Object>> handleUserNotFound(UserNotFoundException ex) {
+        // CORRECTION #15: Replaced System.out.println with SLF4J logger throughout.
+        // Loggers support configurable levels, formatting, and appenders; System.out does not.
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(Map.of("error", ex.getMessage()));
+    }
+
+    @ExceptionHandler(JsonMappingException.class)
+    public ResponseEntity<Map<String, Object>> handleJsonMappingException(JsonMappingException ex) {
+        Map<String, Object> body = new HashMap<>();
+        body.put("status", HttpStatus.BAD_REQUEST.value());
+        body.put("error", "Invalid Data Format");
+
+        // This gets the specific field that caused the trouble (e.g., "phone")
+        String fieldName = ex.getPath().stream()
+                .map(JsonMappingException.Reference::getFieldName)
+                .findFirst()
+                .orElse("unknown");
+
+        body.put("message", "The field '" + fieldName + "' has an invalid format or type.");
+
+        return new ResponseEntity<>(body, HttpStatus.BAD_REQUEST);
+    }
 
     // Handles the case where a Notification (or any other entity) cannot be found by its ID.
     // Returns HTTP 404 Not Found with a populated ErrorResponse body.
