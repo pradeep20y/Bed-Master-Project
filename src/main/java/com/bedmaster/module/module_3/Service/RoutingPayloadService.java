@@ -5,18 +5,31 @@ import com.bedmaster.module.module_3.Enum.IsolationFlag;
 import com.bedmaster.module.module_3.Exceptions.ResourceNotFoundException;
 import com.bedmaster.module.module_3.Repository.AdmissionRequestRepo;
 import com.bedmaster.module.module_3.entity.AdmissionRequest;
+
+// ── NEW imports for integration ───────────────────────────────
+import com.bedmaster.module.module_5.dto.BedCandidateDTO;
+import com.bedmaster.module.module_5.service.RoutingService;
+// ─────────────────────────────────────────────────────────────
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+import java.util.Map;
+
 @Service
 public class RoutingPayloadService {
+
     @Autowired
     AdmissionRequestRepo admissionRequestRepo;
 
-    // ── Main method: called by the controller ────────────────────────────────
-    // Fetches the admission, derives deviceFlag, returns clean DTO for Lavanya
-    public RoutingRequestDTO buildRoutingPayload(Long requestId) {
+    // ── NEW: inject Lavanya's RoutingService directly ─────────────────
+    @Autowired
+    private RoutingService routingService;
+    // ──────────────────────────────────────────────────────────────────
 
+    // ── EXISTING: builds routing payload for Lavanya ──────────────────
+    public RoutingRequestDTO buildRoutingPayload(Long requestId) {
         AdmissionRequest request = admissionRequestRepo.findById(requestId)
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "Admission Request not found for ID: " + requestId));
@@ -24,38 +37,59 @@ public class RoutingPayloadService {
         String deviceFlag = deriveDeviceFlag(request.getIsolationFlag());
 
         return new RoutingRequestDTO(
-                request.getGender(),                                      // patientGender
-                normalizeIsolationFlag(request.getIsolationFlag()),        // isolationFlag
-                deviceFlag,                                                // deviceFlag
+                request.getGender(),
+                normalizeIsolationFlag(request.getIsolationFlag()),
+                deviceFlag,
                 request.getRequestSpeciality() != null
-                        ? request.getRequestSpeciality().name() : null,    // requestedSpeciality
-
-                request.getLamaFlag() != null
-                        ? request.getLamaFlag() : "None",                  // lamaFlag — fallback to "None"
-                request.getPatientAge()                                    // patientAge — nullable, pass as-is
-
+                        ? request.getRequestSpeciality().name() : null,
+                request.getLamaFlag() != null ? request.getLamaFlag() : "None",
+                request.getPatientAge()
         );
     }
 
-    // ── Private helper: your isolation → device mapping table ───────────────
-    // Each IsolationFlag value maps to exactly one required device
-    // This lives here — pure logic, no DB call needed
+    // ── NEW: integration method — combines your patient data + her bed list
+    //         then calls her routing engine directly (no HTTP needed)     ──
+    public Map<String, Object> findSafeBedsForRequest(
+            Long requestId,
+            List<BedCandidateDTO> availableBeds) {
+
+        // Step 1 — fetch your admission
+        AdmissionRequest request = admissionRequestRepo.findById(requestId)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Admission Request not found for ID: " + requestId));
+
+        // Step 2 — build Lavanya's RoutingRequestDTO using your patient data
+        com.bedmaster.module.module_5.dto.RoutingRequestDTO routingRequest =
+                new com.bedmaster.module.module_5.dto.RoutingRequestDTO();
+
+        routingRequest.setPatientGender(request.getGender());
+        routingRequest.setIsolationFlag(normalizeIsolationFlag(request.getIsolationFlag()));
+        routingRequest.setDeviceFlag(deriveDeviceFlag(request.getIsolationFlag()));
+        routingRequest.setLamaFlag(request.getLamaFlag() != null ? request.getLamaFlag() : "None");
+        routingRequest.setPatientAge(request.getPatientAge());
+        routingRequest.setRequestedSpeciality(
+                request.getRequestSpeciality() != null
+                        ? request.getRequestSpeciality().name() : null);
+        routingRequest.setAvailableBeds(availableBeds);
+
+        // Step 3 — call Lavanya's service directly — pure Java method call
+        return routingService.findSafeBeds(routingRequest);
+    }
+    // ──────────────────────────────────────────────────────────────────
+
+    // ── EXISTING helpers ──────────────────────────────────────────────
     private String deriveDeviceFlag(IsolationFlag isolationFlag) {
-
-        if (isolationFlag == null) return "StandardCare";
-
+        if (isolationFlag == null) return "None";
         return switch (isolationFlag) {
-            case None      -> "StandardCare";   // routine monitoring, no special device
-            case Contact   -> "PPEKit";          // staff need gloves/gowns
-            case Droplet   -> "OxygenSupport";   // nasal cannula or mask
-            case AirBorne  -> "Ventilator";      // advanced respiratory support
-            case Bariatric -> "BariatricBed";    // reinforced bariatric bed
-            case Telemetry -> "CardiacMonitor";  // continuous ECG monitoring
-            case Crib      -> "PediatricCrib";   // for infants/young children
+            case None      -> "None";
+            case Contact   -> "None";
+            case Droplet   -> "None";
+            case AirBorne  -> "None";
+            case Bariatric -> "Bariatric";
+            case Telemetry -> "Telemetry";
+            case Crib      -> "Crib";
         };
     }
-
-
 
     private String normalizeIsolationFlag(IsolationFlag isolationFlag) {
         if (isolationFlag == null) return "None";
@@ -63,7 +97,7 @@ public class RoutingPayloadService {
             case None      -> "None";
             case Contact   -> "Contact";
             case Droplet   -> "Droplet";
-            case AirBorne  -> "Airborne";   // fix casing from enum name
+            case AirBorne  -> "Airborne";
             case Bariatric -> "Bariatric";
             case Telemetry -> "Telemetry";
             case Crib      -> "Crib";
