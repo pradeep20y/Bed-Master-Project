@@ -1,8 +1,8 @@
 package com.bedmaster.module.module_6.service;
 
-import com.bedmaster.bed.entity.Bed;
-import com.bedmaster.bed.enums.BedStatus;
-import com.bedmaster.bed.repository.BedRepository;
+import com.bedmaster.module.module_2.entity.Bed;
+import com.bedmaster.module.module_2.enums.BedStatus;
+import com.bedmaster.module.module_2.repository.BedRepository;
 import com.bedmaster.common.exception.NotFoundException;
 import com.bedmaster.module.module_6.dto.*;
 import com.bedmaster.module.module_6.entity.BedOOS;
