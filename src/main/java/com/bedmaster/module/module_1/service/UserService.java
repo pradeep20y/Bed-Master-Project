@@ -104,7 +104,7 @@ public class UserService {
     }
 
     // --- UPDATE (PUT / PATCH) ---
-    @AuditStateChange(action = "STATE_UPDATE")
+    // @AuditStateChange(action = "STATE_UPDATE") — disabled: @Around aspect assumes first arg is String (email); first arg here is Long → ClassCastException
     public UserResponse updateUsers(Long id, UserRequest userRequest) {
         User existingUser = userRepo.findById(id)
                 .orElseThrow(() -> new RuntimeException("User not found with id " + id));
@@ -123,7 +123,7 @@ public class UserService {
     }
 
     @Transactional
-    @AuditStateChange(action = "STATE_UPDATE")// Ready for your Aspect!
+    // @AuditStateChange(action = "STATE_UPDATE") — disabled along with @Around aspect (see UniversalAuditAspect)
     public UserResponse applyAdminPatch(String email, UserAdminPatchRequest patchRequest) throws JsonMappingException {
         User existingUser = userRepo.findByEmail(email)
                 .orElseThrow(() -> new RuntimeException("User not found with email: " + email));

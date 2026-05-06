@@ -37,7 +37,7 @@ public class DischargePlanController {
     @PutMapping("/{id}")
     public ResponseEntity<DischargePlanResponseDTO> update(@PathVariable Long id,
                                                            @RequestBody DischargePlanRequestDTO dto) {
-        return ResponseEntity.ok(service.updatePlan(id, dto));
+        return ResponseEntity.ok(service.   updatePlan(id, dto));
     }
 
     @DeleteMapping("/{id}")

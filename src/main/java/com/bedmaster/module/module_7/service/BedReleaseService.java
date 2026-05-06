@@ -39,7 +39,7 @@ public class BedReleaseService {
         this.mapper = mapper;
     }
 
-    @AuditLog(action = "BED_RELEASE_CREATE")
+//    @AuditLog(action = "BED_RELEASE_CREATE")
     @Transactional
     public BedReleaseResponseDTO createRelease(BedReleaseRequestDTO dto) {
         DischargePlan plan = dischargePlanRepository.findByStayID(dto.getStayID())
@@ -73,7 +73,7 @@ public class BedReleaseService {
         return mapper.toResponseDTO(saved);
     }
 
-    @AuditLog(action = "BED_RELEASE_READ_ALL")
+//    @AuditLog(action = "BED_RELEASE_READ_ALL")
     @Transactional(readOnly = true)
     public List<BedReleaseResponseDTO> getAll() {
         return bedReleaseRepository.findAll()
@@ -82,7 +82,7 @@ public class BedReleaseService {
                 .collect(Collectors.toList());
     }
 
-    @AuditLog(action = "BED_RELEASE_READ")
+//    @AuditLog(action = "BED_RELEASE_READ")
     @Transactional(readOnly = true)
     public BedReleaseResponseDTO getById(Long id) {
         BedRelease release = bedReleaseRepository.findById(id)
@@ -90,7 +90,7 @@ public class BedReleaseService {
         return mapper.toResponseDTO(release);
     }
 
-    @AuditLog(action = "BED_RELEASE_DELETE")
+//    @AuditLog(action = "BED_RELEASE_DELETE")
     @Transactional
     public void delete(Long id) {
         if (!bedReleaseRepository.existsById(id)) {

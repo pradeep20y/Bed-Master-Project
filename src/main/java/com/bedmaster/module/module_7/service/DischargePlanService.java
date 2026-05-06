@@ -33,7 +33,7 @@ public class DischargePlanService {
         this.mapper = mapper;
     }
 
-    @AuditLog(action = "DISCHARGE_PLAN_CREATE")
+//    @AuditLog(action = "DISCHARGE_PLAN_CREATE")
     @Transactional
     public DischargePlanResponseDTO createPlan(DischargePlanRequestDTO dto) {
         repository.findByStayID(dto.getStayID()).ifPresent(existing -> {
@@ -44,7 +44,7 @@ public class DischargePlanService {
         return mapper.toResponseDTO(saved);
     }
 
-    @AuditLog(action = "DISCHARGE_PLAN_READ_ALL")
+//    @AuditLog(action = "DISCHARGE_PLAN_READ_ALL")
     @Transactional(readOnly = true)
     public List<DischargePlanResponseDTO> getAllPlans() {
         return repository.findAll()
@@ -53,7 +53,7 @@ public class DischargePlanService {
                 .collect(Collectors.toList());
     }
 
-    @AuditLog(action = "DISCHARGE_PLAN_READ")
+//    @AuditLog(action = "DISCHARGE_PLAN_READ")
     @Transactional(readOnly = true)
     public DischargePlanResponseDTO getPlanById(Long id) {
         DischargePlan plan = repository.findById(id)
@@ -61,7 +61,7 @@ public class DischargePlanService {
         return mapper.toResponseDTO(plan);
     }
 
-    @AuditLog(action = "DISCHARGE_PLAN_UPDATE")
+//    @AuditLog(action = "DISCHARGE_PLAN_UPDATE")
     @Transactional
     public DischargePlanResponseDTO updatePlan(Long id, DischargePlanRequestDTO dto) {
         DischargePlan plan = repository.findById(id)
@@ -87,7 +87,7 @@ public class DischargePlanService {
         return mapper.toResponseDTO(saved);
     }
 
-    @AuditLog(action = "DISCHARGE_PLAN_DELETE")
+//    @AuditLog(action = "DISCHARGE_PLAN_DELETE")
     @Transactional
     public void deletePlan(Long id) {
         if (!repository.existsById(id)) {
@@ -96,7 +96,7 @@ public class DischargePlanService {
         repository.deleteById(id);
     }
 
-    @AuditLog(action = "DISCHARGE_PLAN_DELETE_ALL")
+//    @AuditLog(action = "DISCHARGE_PLAN_DELETE_ALL")
     @Transactional
     public void deleteAllPlans() {
         repository.deleteAll();
