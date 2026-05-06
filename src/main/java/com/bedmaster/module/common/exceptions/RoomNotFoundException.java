@@ -1,7 +1,7 @@
-package com.bedmaster.module.module_2.exception;
+package com.bedmaster.module.common.exceptions;
 
 public class RoomNotFoundException extends RuntimeException {
     public RoomNotFoundException(Integer id) {
-        super("Unit not found with id: " + id);
+        super("Room not found with id: " + id);
     }
 }

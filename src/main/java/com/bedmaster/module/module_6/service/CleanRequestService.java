@@ -3,7 +3,7 @@ package com.bedmaster.module.module_6.service;
 import com.bedmaster.module.module_2.entity.Bed;
 import com.bedmaster.module.module_2.enums.BedStatus;
 import com.bedmaster.module.module_2.repository.BedRepository;
-import com.bedmaster.common.exception.NotFoundException;
+import com.bedmaster.module.common.exceptions.NotFoundException;
 import com.bedmaster.module.module_6.dto.*;
 import com.bedmaster.module.module_6.entity.CleanRequest;
 import com.bedmaster.module.module_6.enums.CleanStatus;
@@ -14,7 +14,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
 import java.time.Instant;
-import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -40,8 +39,23 @@ public class CleanRequestService {
         return toDto(cleanRepo.save(cr));
     }
 
+    public CleanRequestResponseDTO startClean(Long cleanID, StartCleanDTO dto) {
+        CleanRequest cr = cleanRepo.findById(cleanID)
+                .orElseThrow(() -> new NotFoundException("Clean request not found"));
+        if (cr.getStatus() != CleanStatus.Queued) {
+            throw new IllegalStateException("Clean request must be Queued to start, current status: " + cr.getStatus());
+        }
+        cr.setStatus(CleanStatus.InProgress);
+        cr.setStartDate(Instant.now(clock));
+        return toDto(cleanRepo.save(cr));
+    }
+
     public CleanRequestResponseDTO completeClean(Long cleanID, CompleteCleanDTO dto) {
-        CleanRequest cr = cleanRepo.findById(cleanID).orElseThrow(() -> new NotFoundException("Clean request not found"));
+        CleanRequest cr = cleanRepo.findById(cleanID)
+                .orElseThrow(() -> new NotFoundException("Clean request not found"));
+        if (cr.getStatus() != CleanStatus.InProgress) {
+            throw new IllegalStateException("Clean request must be InProgress to complete, current status: " + cr.getStatus());
+        }
         cr.setStatus(CleanStatus.Completed);
         cr.setCompletedDate(Instant.now(clock));
 
@@ -49,7 +63,8 @@ public class CleanRequestService {
             cr.setNotes((cr.getNotes() == null ? "" : cr.getNotes() + " | ") + dto.notes());
         }
 
-        Bed bed = bedRepo.findById(cr.getBedID()).orElseThrow();
+        Bed bed = bedRepo.findById(cr.getBedID())
+                .orElseThrow(() -> new NotFoundException("Bed not found for clean request"));
         if (bed.getStatus() == BedStatus.CLEANING) {
             bed.setStatus(BedStatus.AVAILABLE);
             bedRepo.save(bed);

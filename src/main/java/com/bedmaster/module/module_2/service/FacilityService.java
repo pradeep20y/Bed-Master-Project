@@ -4,8 +4,7 @@ import com.bedmaster.module.module_2.dto.FacilityRequestDTO;
 import com.bedmaster.module.module_2.dto.FacilityResponseDTO;
 import com.bedmaster.module.module_2.entity.Facility;
 import com.bedmaster.module.module_2.enums.FacilityStatus;
-import com.bedmaster.module.module_2.exception.FacilityNotFoundException;
-import com.bedmaster.module.module_2.exception.InvalidStatusTransitionException;
+import com.bedmaster.module.common.exceptions.InvalidStatusTransitionException;
 import com.bedmaster.module.module_2.repository.FacilityRepository;
 import org.springframework.stereotype.Service;
 

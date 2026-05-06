@@ -34,7 +34,7 @@ public class BedController {
     @PatchMapping("/{bedId}/status")
     public BedResponseDTO updateBedStatus(
             @Parameter(description = "Bed ID", example = "300")
-            @PathVariable Integer bedId,
+            @PathVariable Long bedId,
             @Valid @RequestBody BedStatusUpdateDTO request) {
 
         return bedService.updateBedStatus(bedId, request.getStatus());
@@ -59,7 +59,7 @@ public class BedController {
     @GetMapping("/{bedId}/readiness")
     public BedReadinessResponseDTO checkBedReadiness(
             @Parameter(description = "Bed ID", example = "300")
-            @PathVariable Integer bedId) {
+            @PathVariable Long bedId) {
 
         return bedService.checkBedReadiness(bedId);
     }

@@ -19,6 +19,13 @@ public class CleanRequestController {
                 .body(cleanRequestService.createCleanRequest(dto));
     }
 
+    @PostMapping("/{id}/start")
+    public ResponseEntity<CleanRequestResponseDTO> start(
+            @PathVariable Long id,
+            @Valid @RequestBody StartCleanDTO dto) {
+        return ResponseEntity.ok(cleanRequestService.startClean(id, dto));
+    }
+
     @PostMapping("/{id}/complete")
     public ResponseEntity<CleanRequestResponseDTO> complete(
             @PathVariable Long id,

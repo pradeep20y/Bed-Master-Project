@@ -8,7 +8,10 @@ import java.util.List;
 public class BedResponseDTO {
 
     @Schema(description = "Bed ID", example = "300")
-    private Integer bedId; // ✅ camelCase
+    private Long bedId;
+
+    @Schema(description = "Room ID this bed belongs to", example = "200")
+    private Integer roomID;
 
     @Schema(description = "Bed number", example = "B-01")
     private String bedNumber;
@@ -27,12 +30,20 @@ public class BedResponseDTO {
 
     // ===== Getters & Setters =====
 
-    public Integer getBedId() {
+    public Long getBedId() {
         return bedId;
     }
 
-    public void setBedId(Integer bedId) {
+    public void setBedId(Long bedId) {
         this.bedId = bedId;
+    }
+
+    public Integer getRoomID() {
+        return roomID;
+    }
+
+    public void setRoomID(Integer roomID) {
+        this.roomID = roomID;
     }
 
     public String getBedNumber() {

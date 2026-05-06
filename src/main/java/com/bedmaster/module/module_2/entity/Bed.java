@@ -14,7 +14,7 @@ public class Bed {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Integer bedID;
+    private Long bedID;
 
     @NotNull(message = "RoomID is required")
     private Integer roomID;
@@ -40,7 +40,7 @@ public class Bed {
         return bedID;
     }
 
-    public void setBedID(Integer bedID) {
+    public void setBedID(Long bedID) {
         this.bedID = bedID;
     }
 

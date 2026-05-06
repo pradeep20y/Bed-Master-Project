@@ -18,6 +18,6 @@ public interface CleanRequestRepository extends JpaRepository<CleanRequest, Long
 
     List<CleanRequest> findByBedIDAndStatusIn(Long bedID, Collection<CleanStatus> statuses);
 
-    @Query("SELECT cr FROM CleanRequest cr WHERE cr.status = com.bedmaster.evs.enums.CleanStatus.Queued AND cr.requestedDate < :threshold")
+    @Query("SELECT cr FROM CleanRequest cr WHERE cr.status = com.bedmaster.module.module_6.enums.CleanStatus.Queued AND cr.requestedDate < :threshold")
     List<CleanRequest> findOverdueQueued(@Param("threshold") Instant threshold);
 }

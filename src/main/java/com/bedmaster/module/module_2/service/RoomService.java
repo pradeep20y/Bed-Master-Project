@@ -6,13 +6,13 @@ import com.bedmaster.module.module_2.entity.Room;
 
 import com.bedmaster.module.module_2.entity.Unit;
 import com.bedmaster.module.module_2.enums.UnitStatus;
-import com.bedmaster.module.module_2.exception.UnitNotFoundException;
+import com.bedmaster.module.common.exceptions.UnitNotFoundException;
 import com.bedmaster.module.module_2.repository.UnitRepository;
 
 import com.bedmaster.module.module_2.enums.RoomGender;
 import com.bedmaster.module.module_2.enums.RoomStatus;
-import com.bedmaster.module.module_2.exception.InvalidStatusTransitionException;
-import com.bedmaster.module.module_2.exception.RoomNotFoundException;
+import com.bedmaster.module.common.exceptions.InvalidStatusTransitionException;
+import com.bedmaster.module.common.exceptions.RoomNotFoundException;
 import com.bedmaster.module.module_2.repository.RoomRepository;
 import org.springframework.stereotype.Service;
 

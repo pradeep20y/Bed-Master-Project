@@ -5,15 +5,23 @@ import com.bedmaster.module.module_2.dto.BedRequestDTO;
 import com.bedmaster.module.module_2.dto.BedResponseDTO;
 import com.bedmaster.module.module_2.entity.Bed;
 import com.bedmaster.module.module_2.entity.Room;
+import com.bedmaster.module.module_2.entity.Unit;
+import com.bedmaster.module.module_2.entity.Facility;
 import com.bedmaster.module.module_2.enums.BedStatus;
 import com.bedmaster.module.module_2.enums.BedType;
 import com.bedmaster.module.module_2.enums.RoomStatus;
-import com.bedmaster.module.module_2.exception.BedNotFoundException;
-import com.bedmaster.module.module_2.exception.InvalidStatusTransitionException;
-import com.bedmaster.module.module_2.exception.RoomNotFoundException;
+import com.bedmaster.module.module_2.enums.UnitStatus;
+import com.bedmaster.module.module_2.enums.FacilityStatus;
+import com.bedmaster.module.common.exceptions.BedNotFoundException;
+import com.bedmaster.module.common.exceptions.InvalidStatusTransitionException;
+import com.bedmaster.module.common.exceptions.RoomNotFoundException;
+import com.bedmaster.module.common.exceptions.UnitNotFoundException;
+import com.bedmaster.module.common.exceptions.FacilityNotFoundException;
 import com.bedmaster.module.module_2.repository.BedRepository;
 import com.bedmaster.module.module_2.repository.RoomRepository;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import com.bedmaster.module.module_2.repository.UnitRepository;
+import com.bedmaster.module.module_2.repository.FacilityRepository;
+import tools.jackson.databind.ObjectMapper;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -25,12 +33,18 @@ public class BedService {
 
     private final BedRepository bedRepository;
     private final RoomRepository roomRepository;
+    private final UnitRepository unitRepository;
+    private final FacilityRepository facilityRepository;
     private final ObjectMapper objectMapper = new ObjectMapper();
 
     public BedService(BedRepository bedRepository,
-                      RoomRepository roomRepository) {
+                      RoomRepository roomRepository,
+                      UnitRepository unitRepository,
+                      FacilityRepository facilityRepository) {
         this.bedRepository = bedRepository;
         this.roomRepository = roomRepository;
+        this.unitRepository = unitRepository;
+        this.facilityRepository = facilityRepository;
     }
     private List<String> extractEnabledAttributes(String attributesJson) {
         try {
@@ -55,7 +69,7 @@ public class BedService {
                 .collect(Collectors.toList());
     }
 
-    public BedResponseDTO updateBedStatus(Integer bedId, String status) {
+    public BedResponseDTO updateBedStatus(Long bedId, String status) {
 
         Bed bed = bedRepository.findById(bedId)
                 .orElseThrow(() -> new BedNotFoundException(bedId));
@@ -80,13 +94,27 @@ public class BedService {
         return convertToDto(bedRepository.save(bed));
     }
 
-    public BedReadinessResponseDTO checkBedReadiness(Integer bedId) {
+    public BedReadinessResponseDTO checkBedReadiness(Long bedId) {
 
         Bed bed = bedRepository.findById(bedId)
                 .orElseThrow(() -> new BedNotFoundException(bedId));
 
         Room room = roomRepository.findById(bed.getRoomID())
                 .orElseThrow(() -> new RoomNotFoundException(bed.getRoomID()));
+
+        Unit unit = unitRepository.findById(room.getUnitID())
+                .orElseThrow(() -> new UnitNotFoundException(room.getUnitID()));
+
+        Facility facility = facilityRepository.findById(unit.getFacilityID())
+                .orElseThrow(() -> new FacilityNotFoundException(unit.getFacilityID()));
+
+        if (facility.getStatus() == FacilityStatus.INACTIVE) {
+            return new BedReadinessResponseDTO(false, "FACILITY_INACTIVE");
+        }
+
+        if (unit.getStatus() == UnitStatus.INACTIVE) {
+            return new BedReadinessResponseDTO(false, "UNIT_INACTIVE");
+        }
 
         if (room.getStatus() == RoomStatus.OOS) {
             return new BedReadinessResponseDTO(false, "ROOM_OOS");
@@ -141,9 +169,8 @@ public class BedService {
 
         BedResponseDTO dto = new BedResponseDTO();
 
-        // ✅ FIXED naming
         dto.setBedId(bed.getBedID());
-
+        dto.setRoomID(bed.getRoomID());
         dto.setBedNumber(bed.getBedNumber());
         dto.setBedType(bed.getBedType().name());
         dto.setStatus(bed.getStatus().name());

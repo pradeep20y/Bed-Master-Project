@@ -3,7 +3,7 @@ package com.bedmaster.module.module_6.service;
 import com.bedmaster.module.module_2.entity.Bed;
 import com.bedmaster.module.module_2.enums.BedStatus;
 import com.bedmaster.module.module_2.repository.BedRepository;
-import com.bedmaster.common.exception.NotFoundException;
+import com.bedmaster.module.common.exceptions.NotFoundException;
 import com.bedmaster.module.module_6.dto.*;
 import com.bedmaster.module.module_6.entity.BedOOS;
 import com.bedmaster.module.module_6.enums.CleanStatus;
@@ -28,7 +28,19 @@ public class BedOOSService {
     private final Clock clock = Clock.systemUTC();
 
     public BedOOSResponseDTO createBedOOS(CreateBedOOSDTO dto) {
-        Bed bed = bedRepo.findById(dto.bedID()).orElseThrow();
+        Bed bed = bedRepo.findById(dto.bedID())
+                .orElseThrow(() -> new NotFoundException("Bed not found: " + dto.bedID()));
+
+        boolean alreadyOOS = oosRepo.findLatestByStatus(dto.bedID(), OOSStatus.Active).isPresent();
+        if (alreadyOOS) {
+            throw new IllegalStateException("Bed " + dto.bedID() + " already has an active OOS record");
+        }
+
+        boolean cleaningPending = !cleanRepo.findByBedIDAndStatusIn(dto.bedID(),
+                List.of(CleanStatus.Queued, CleanStatus.InProgress)).isEmpty();
+        if (cleaningPending) {
+            throw new IllegalStateException("Bed " + dto.bedID() + " has a pending clean request; resolve it before marking OOS");
+        }
 
         BedOOS oos = BedOOS.builder()
                 .bedID(dto.bedID())
@@ -43,11 +55,17 @@ public class BedOOSService {
     }
 
     public BedOOSResponseDTO releaseBedOOS(Long oosID, ReleaseBedOOSDTO dto) {
-        BedOOS oos = oosRepo.findById(oosID).orElseThrow();
+        BedOOS oos = oosRepo.findById(oosID)
+                .orElseThrow(() -> new NotFoundException("OOS record not found: " + oosID));
         oos.setStatus(OOSStatus.Released);
         oos.setEndDate(Instant.now(clock));
 
-        Bed bed = bedRepo.findById(oos.getBedID()).orElseThrow();
+        if (dto.notes() != null && !dto.notes().isBlank()) {
+            oos.setNotes((oos.getNotes() == null ? "" : oos.getNotes() + " | ") + dto.notes());
+        }
+
+        Bed bed = bedRepo.findById(oos.getBedID())
+                .orElseThrow(() -> new NotFoundException("Bed not found: " + oos.getBedID()));
         boolean cleaningPending = !cleanRepo.findByBedIDAndStatusIn(bed.getBedID(),
                 List.of(CleanStatus.Queued, CleanStatus.InProgress)).isEmpty();
 

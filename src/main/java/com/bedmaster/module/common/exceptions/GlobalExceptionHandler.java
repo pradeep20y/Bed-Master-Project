@@ -1,4 +1,5 @@
-package com.bedmaster.module.module_2.exception;
+package com.bedmaster.module.common.exceptions;
+
 
 import io.swagger.v3.oas.annotations.Hidden;
 import org.springframework.http.HttpStatus;
@@ -10,16 +11,20 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import java.util.List;
 import java.util.stream.Collectors;
 
-@Hidden  // ✅ IMPORTANT: Tells Swagger to ignore this class
+// Import your custom exceptions here
+// import com.bedmaster.module.module_2.exception.*;
+
+@Hidden
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
-    // ✅ 404 – Resource Not Found (Facility / Unit / Room / Bed)
+    // ✅ 404 – Resource Not Found (Unified)
     @ExceptionHandler({
             FacilityNotFoundException.class,
             UnitNotFoundException.class,
             RoomNotFoundException.class,
-            BedNotFoundException.class
+            BedNotFoundException.class,
+            NotFoundException.class
     })
     @ResponseStatus(HttpStatus.NOT_FOUND)
     public ErrorResponse handleNotFound(RuntimeException ex) {
@@ -29,12 +34,16 @@ public class GlobalExceptionHandler {
         );
     }
 
-    // ✅ 400 – Invalid Status / Invalid Transition
-    @ExceptionHandler(InvalidStatusTransitionException.class)
+    // ✅ 400 – Bad Request / Invalid State / Invalid Status
+    @ExceptionHandler({
+            InvalidStatusTransitionException.class,
+            IllegalStateException.class
+    })
     @ResponseStatus(HttpStatus.BAD_REQUEST)
-    public ErrorResponse handleInvalidStatus(InvalidStatusTransitionException ex) {
+    public ErrorResponse handleBadRequest(RuntimeException ex) {
+        String code = (ex instanceof InvalidStatusTransitionException) ? "INVALID_STATUS" : "BAD_REQUEST";
         return new ErrorResponse(
-                "INVALID_STATUS",
+                code,
                 ex.getMessage()
         );
     }
@@ -43,13 +52,10 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(MethodArgumentNotValidException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public ErrorResponse handleValidationErrors(MethodArgumentNotValidException ex) {
-
         List<String> errors = ex.getBindingResult()
                 .getFieldErrors()
                 .stream()
-                .map(error ->
-                        error.getField() + " : " + error.getDefaultMessage()
-                )
+                .map(error -> error.getField() + " : " + error.getDefaultMessage())
                 .collect(Collectors.toList());
 
         return new ErrorResponse(
@@ -64,7 +70,7 @@ public class GlobalExceptionHandler {
     public ErrorResponse handleGenericException(Exception ex) {
         return new ErrorResponse(
                 "INTERNAL_SERVER_ERROR",
-                ex.getMessage()
+                "An unexpected error occurred: " + ex.getMessage()
         );
     }
 }
