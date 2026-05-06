@@ -1,14 +1,19 @@
 package com.bedmaster.module.module_6.service;
 
+import com.bedmaster.module.common.events.CleanCompletedEvent;
+import com.bedmaster.module.module_1.entity.UserRole;
 import com.bedmaster.module.module_2.entity.Bed;
+import com.bedmaster.module.module_2.entity.Room;
 import com.bedmaster.module.module_2.enums.BedStatus;
 import com.bedmaster.module.module_2.repository.BedRepository;
+import com.bedmaster.module.module_2.repository.RoomRepository;
 import com.bedmaster.module.common.exceptions.NotFoundException;
 import com.bedmaster.module.module_6.dto.*;
 import com.bedmaster.module.module_6.entity.CleanRequest;
 import com.bedmaster.module.module_6.enums.CleanStatus;
 import com.bedmaster.module.module_6.repository.CleanRequestRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -21,6 +26,8 @@ import java.time.Instant;
 public class CleanRequestService {
     private final CleanRequestRepository cleanRepo;
     private final BedRepository bedRepo;
+    private final RoomRepository roomRepo;
+    private final ApplicationEventPublisher eventPublisher;
     private final Clock clock = Clock.systemUTC();
 
     public CleanRequestResponseDTO createCleanRequest(CreateCleanRequestDTO dto) {
@@ -69,7 +76,20 @@ public class CleanRequestService {
             bed.setStatus(BedStatus.AVAILABLE);
             bedRepo.save(bed);
         }
-        return toDto(cleanRepo.save(cr));
+
+        CleanRequest saved = cleanRepo.save(cr);
+
+        // Derive unitId: Bed → Room → Unit, then notify Bed Manager + Charge Nurse
+        Room room = roomRepo.findById(bed.getRoomID())
+                .orElseThrow(() -> new NotFoundException("Room not found for bed: " + bed.getBedID()));
+        eventPublisher.publishEvent(new CleanCompletedEvent(
+                this,
+                bed.getBedID(),
+                room.getUnitID().longValue(),
+                java.util.List.of(UserRole.ROLE_BED_MANAGER, UserRole.ROLE_CHARGE_NURSE)
+        ));
+
+        return toDto(saved);
     }
 
     private CleanRequestResponseDTO toDto(CleanRequest cr) {

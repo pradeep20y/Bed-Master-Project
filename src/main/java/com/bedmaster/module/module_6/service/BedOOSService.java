@@ -1,8 +1,12 @@
 package com.bedmaster.module.module_6.service;
 
+import com.bedmaster.module.common.events.BedOOSEvent;
+import com.bedmaster.module.module_1.entity.UserRole;
 import com.bedmaster.module.module_2.entity.Bed;
+import com.bedmaster.module.module_2.entity.Room;
 import com.bedmaster.module.module_2.enums.BedStatus;
 import com.bedmaster.module.module_2.repository.BedRepository;
+import com.bedmaster.module.module_2.repository.RoomRepository;
 import com.bedmaster.module.common.exceptions.NotFoundException;
 import com.bedmaster.module.module_6.dto.*;
 import com.bedmaster.module.module_6.entity.BedOOS;
@@ -11,6 +15,7 @@ import com.bedmaster.module.module_6.enums.OOSStatus;
 import com.bedmaster.module.module_6.repository.BedOOSRepository;
 import com.bedmaster.module.module_6.repository.CleanRequestRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -24,7 +29,9 @@ import java.util.List;
 public class BedOOSService {
     private final BedOOSRepository oosRepo;
     private final BedRepository bedRepo;
+    private final RoomRepository roomRepo;
     private final CleanRequestRepository cleanRepo;
+    private final ApplicationEventPublisher eventPublisher;
     private final Clock clock = Clock.systemUTC();
 
     public BedOOSResponseDTO createBedOOS(CreateBedOOSDTO dto) {
@@ -51,7 +58,21 @@ public class BedOOSService {
 
         bed.setStatus(BedStatus.OOS);
         bedRepo.save(bed);
-        return toDto(oosRepo.save(oos));
+        BedOOS saved = oosRepo.save(oos);
+
+        // Notify Bed Manager: a bed has been pulled out of service
+        Room room = roomRepo.findById(bed.getRoomID())
+                .orElseThrow(() -> new NotFoundException("Room not found for bed: " + bed.getBedID()));
+        eventPublisher.publishEvent(new BedOOSEvent(
+                this,
+                bed.getBedID(),
+                room.getUnitID().longValue(),
+                BedOOSEvent.EventType.CREATED,
+                saved.getReason().name(),
+                java.util.List.of(UserRole.ROLE_BED_MANAGER)
+        ));
+
+        return toDto(saved);
     }
 
     public BedOOSResponseDTO releaseBedOOS(Long oosID, ReleaseBedOOSDTO dto) {
@@ -73,7 +94,21 @@ public class BedOOSService {
             bed.setStatus(BedStatus.AVAILABLE);
             bedRepo.save(bed);
         }
-        return toDto(oosRepo.save(oos));
+        BedOOS saved = oosRepo.save(oos);
+
+        // Notify Bed Manager + Charge Nurse: bed is back in service
+        Room room = roomRepo.findById(bed.getRoomID())
+                .orElseThrow(() -> new NotFoundException("Room not found for bed: " + bed.getBedID()));
+        eventPublisher.publishEvent(new BedOOSEvent(
+                this,
+                bed.getBedID(),
+                room.getUnitID().longValue(),
+                BedOOSEvent.EventType.RELEASED,
+                saved.getReason().name(),
+                java.util.List.of(UserRole.ROLE_BED_MANAGER, UserRole.ROLE_CHARGE_NURSE)
+        ));
+
+        return toDto(saved);
     }
 
     private BedOOSResponseDTO toDto(BedOOS oos) {

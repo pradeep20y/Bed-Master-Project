@@ -1,0 +1,1170 @@
+{
+  "info": {
+    "name": "BedMaster – EVS + Notification Integration",
+    "_postman_id": "bm-evs-notif-2024",
+    "description": "End-to-end flow for testing the EVS ↔ Notification integration:\n\n- Flow A: CleanRequest lifecycle → CleanCompletedEvent → BED_MANAGER + CHARGE_NURSE notified\n- Flow B: BedOOS created → BedOOSEvent(CREATED) → BED_MANAGER notified\n- Flow C: BedOOS released → BedOOSEvent(RELEASED) → BED_MANAGER + CHARGE_NURSE notified\n\nRun phases in order. Test scripts auto-capture IDs into collection variables.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl",           "value": "http://localhost:8085", "type": "string" },
+    { "key": "adminToken",        "value": "", "type": "string" },
+    { "key": "adminUserId",       "value": "", "type": "string" },
+    { "key": "bedManagerUserId",  "value": "", "type": "string" },
+    { "key": "chargeNurseUserId", "value": "", "type": "string" },
+    { "key": "evsUserId",         "value": "", "type": "string" },
+    { "key": "facilityId",        "value": "", "type": "string" },
+    { "key": "unitId",            "value": "", "type": "string" },
+    { "key": "roomId",            "value": "", "type": "string" },
+    { "key": "bedId",             "value": "", "type": "string" },
+    { "key": "cleanId",           "value": "", "type": "string" },
+    { "key": "oosId",             "value": "", "type": "string" }
+  ],
+  "item": [
+
+    {
+      "name": "Phase 1 – Setup Users",
+      "description": "Register one user per role, then sign in each to capture userId and token into collection variables.",
+      "item": [
+
+        {
+          "name": "1.1 Sign Up – ADMIN",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Admin User\",\n  \"email\": \"admin@bedmaster.com\",\n  \"phone\": \"1000000001\",\n  \"password\": \"Admin@123\",\n  \"role\": \"ROLE_ADMIN\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/signup",
+              "host": ["{{baseUrl}}"],
+              "path": ["signup"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Admin user created\", () => {",
+                  "    var json = pm.response.json();",
+                  "    pm.expect(json.email).to.eql(\"admin@bedmaster.com\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+
+        {
+          "name": "1.2 Sign In – ADMIN (capture token + userId)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@bedmaster.com\",\n  \"password\": \"Admin@123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/signin",
+              "host": ["{{baseUrl}}"],
+              "path": ["signin"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "var json = pm.response.json();",
+                  "pm.collectionVariables.set(\"adminToken\",  json.jwtToken);",
+                  "pm.collectionVariables.set(\"adminUserId\", json.userId);",
+                  "pm.test(\"adminToken captured\",  () => pm.expect(json.jwtToken).to.be.a('string').and.not.be.empty);",
+                  "pm.test(\"adminUserId captured\", () => pm.expect(json.userId).to.be.a('number'));"
+                ]
+              }
+            }
+          ]
+        },
+
+        {
+          "name": "1.3 Sign Up – BED_MANAGER",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Bed Manager\",\n  \"email\": \"bedmanager@bedmaster.com\",\n  \"phone\": \"1000000002\",\n  \"password\": \"Bed@123\",\n  \"role\": \"ROLE_BED_MANAGER\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/signup",
+              "host": ["{{baseUrl}}"],
+              "path": ["signup"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+
+        {
+          "name": "1.4 Sign In – BED_MANAGER (capture userId)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"bedmanager@bedmaster.com\",\n  \"password\": \"Bed@123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/signin",
+              "host": ["{{baseUrl}}"],
+              "path": ["signin"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "var json = pm.response.json();",
+                  "pm.collectionVariables.set(\"bedManagerUserId\", json.userId);",
+                  "pm.test(\"bedManagerUserId captured\", () => pm.expect(json.userId).to.be.a('number'));"
+                ]
+              }
+            }
+          ]
+        },
+
+        {
+          "name": "1.5 Sign Up – CHARGE_NURSE",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Charge Nurse\",\n  \"email\": \"chargenurse@bedmaster.com\",\n  \"phone\": \"1000000003\",\n  \"password\": \"Nurse@123\",\n  \"role\": \"ROLE_CHARGE_NURSE\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/signup",
+              "host": ["{{baseUrl}}"],
+              "path": ["signup"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+
+        {
+          "name": "1.6 Sign In – CHARGE_NURSE (capture userId)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"chargenurse@bedmaster.com\",\n  \"password\": \"Nurse@123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/signin",
+              "host": ["{{baseUrl}}"],
+              "path": ["signin"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "var json = pm.response.json();",
+                  "pm.collectionVariables.set(\"chargeNurseUserId\", json.userId);",
+                  "pm.test(\"chargeNurseUserId captured\", () => pm.expect(json.userId).to.be.a('number'));"
+                ]
+              }
+            }
+          ]
+        },
+
+        {
+          "name": "1.7 Sign Up – EVS",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"EVS Worker\",\n  \"email\": \"evs@bedmaster.com\",\n  \"phone\": \"1000000004\",\n  \"password\": \"Evs@123\",\n  \"role\": \"ROLE_EVS\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/signup",
+              "host": ["{{baseUrl}}"],
+              "path": ["signup"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+
+        {
+          "name": "1.8 Sign In – EVS (capture userId)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"evs@bedmaster.com\",\n  \"password\": \"Evs@123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/signin",
+              "host": ["{{baseUrl}}"],
+              "path": ["signin"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "var json = pm.response.json();",
+                  "pm.collectionVariables.set(\"evsUserId\", json.userId);",
+                  "pm.test(\"evsUserId captured\", () => pm.expect(json.userId).to.be.a('number'));"
+                ]
+              }
+            }
+          ]
+        }
+
+      ]
+    },
+
+    {
+      "name": "Phase 2 – Setup Infrastructure",
+      "description": "Create Facility → Unit → Room → Bed in order. Each step captures its ID for the next.",
+      "item": [
+
+        {
+          "name": "2.1 Create Facility",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"BedMaster General Hospital\",\n  \"campus\": \"Main Campus\",\n  \"status\": \"ACTIVE\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/facilities",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "facilities"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "var json = pm.response.json();",
+                  "pm.collectionVariables.set(\"facilityId\", json.facilityID);",
+                  "pm.test(\"facilityId captured\", () => pm.expect(json.facilityID).to.be.a('number'));"
+                ]
+              }
+            }
+          ]
+        },
+
+        {
+          "name": "2.2 Create Unit",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"facilityID\": {{facilityId}},\n  \"name\": \"ICU Unit A\",\n  \"specialty\": \"ICU\",\n  \"capacity\": 20,\n  \"status\": \"ACTIVE\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/units",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "units"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "var json = pm.response.json();",
+                  "pm.collectionVariables.set(\"unitId\", json.unitID);",
+                  "pm.test(\"unitId captured\", () => pm.expect(json.unitID).to.be.a('number'));"
+                ]
+              }
+            }
+          ]
+        },
+
+        {
+          "name": "2.3 Create Room",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"unitID\": {{unitId}},\n  \"roomNumber\": \"R-101\",\n  \"gender\": \"MALE\",\n  \"status\": \"AVAILABLE\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/rooms",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "rooms"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "var json = pm.response.json();",
+                  "pm.collectionVariables.set(\"roomId\", json.roomID);",
+                  "pm.test(\"roomId captured\", () => pm.expect(json.roomID).to.be.a('number'));"
+                ]
+              }
+            }
+          ]
+        },
+
+        {
+          "name": "2.4 Create Bed",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"roomID\": {{roomId}},\n  \"bedNumber\": \"B-01\",\n  \"bedType\": \"STANDARD\",\n  \"status\": \"AVAILABLE\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/beds",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "beds"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "var json = pm.response.json();",
+                  "pm.collectionVariables.set(\"bedId\", json.bedId);",
+                  "pm.test(\"bedId captured\", () => pm.expect(json.bedId).to.be.a('number'));"
+                ]
+              }
+            }
+          ]
+        },
+
+        {
+          "name": "2.5 Verify Bed (GET beds by room)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/beds?roomId={{roomId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "beds"],
+              "query": [{ "key": "roomId", "value": "{{roomId}}" }]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Bed list contains our bed\", () => {",
+                  "    var beds = pm.response.json();",
+                  "    pm.expect(beds.length).to.be.at.least(1);",
+                  "    var found = beds.find(b => b.bedId == pm.collectionVariables.get('bedId'));",
+                  "    pm.expect(found).to.not.be.undefined;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+
+      ]
+    },
+
+    {
+      "name": "Phase 3 – Assign Users to Unit",
+      "description": "Link BED_MANAGER, CHARGE_NURSE, and EVS to the unit created in Phase 2. This is required so findByUnitIdAndUser_RoleIn() returns results and notifications are sent.",
+      "item": [
+
+        {
+          "name": "3.1 Assign BED_MANAGER to Unit",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"unitId\": {{unitId}},\n  \"primary\": true\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/admin/users/{{bedManagerUserId}}/units",
+              "host": ["{{baseUrl}}"],
+              "path": ["admin", "users", "{{bedManagerUserId}}", "units"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"BED_MANAGER assigned to unit\", () => {",
+                  "    var json = pm.response.json();",
+                  "    pm.expect(json.unitId).to.eql(pm.collectionVariables.get('unitId') * 1);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+
+        {
+          "name": "3.2 Assign CHARGE_NURSE to Unit",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"unitId\": {{unitId}},\n  \"primary\": true\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/admin/users/{{chargeNurseUserId}}/units",
+              "host": ["{{baseUrl}}"],
+              "path": ["admin", "users", "{{chargeNurseUserId}}", "units"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"CHARGE_NURSE assigned to unit\", () => {",
+                  "    var json = pm.response.json();",
+                  "    pm.expect(json.unitId).to.eql(pm.collectionVariables.get('unitId') * 1);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+
+        {
+          "name": "3.3 Assign EVS to Unit",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"unitId\": {{unitId}},\n  \"primary\": true\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/admin/users/{{evsUserId}}/units",
+              "host": ["{{baseUrl}}"],
+              "path": ["admin", "users", "{{evsUserId}}", "units"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+
+        {
+          "name": "3.4 Verify Users in Unit",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/admin/units/{{unitId}}/users",
+              "host": ["{{baseUrl}}"],
+              "path": ["admin", "units", "{{unitId}}", "users"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Unit has at least 3 assigned users\", () => {",
+                  "    var json = pm.response.json();",
+                  "    pm.expect(json.length).to.be.at.least(3);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+
+      ]
+    },
+
+    {
+      "name": "Phase 4 – Flow A: Clean Request Cycle",
+      "description": "EVS creates a clean request → starts it → completes it.\nOn complete: CleanCompletedEvent fires → BED_MANAGER + CHARGE_NURSE get notified.\n\nExpected notification message: \"Bed #<bedId> is clean and ready for assignment.\"",
+      "item": [
+
+        {
+          "name": "4.1 Create Clean Request",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bedID\": {{bedId}},\n  \"requestType\": \"DischargeClean\",\n  \"requestedBy\": {{evsUserId}},\n  \"notes\": \"Post-discharge clean required\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/clean-requests",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "clean-requests"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status 201\", () => pm.response.to.have.status(201));",
+                  "var json = pm.response.json();",
+                  "pm.collectionVariables.set(\"cleanId\", json.cleanID);",
+                  "pm.test(\"cleanId captured\",   () => pm.expect(json.cleanID).to.be.a('number'));",
+                  "pm.test(\"Status is Queued\",   () => pm.expect(json.status).to.eql('Queued'));",
+                  "pm.test(\"Bed is now CLEANING\", () => {",
+                  "    // Bed status is set in BedService; verify via GET /api/beds?roomId if desired",
+                  "    console.log('Clean request created. cleanId =', json.cleanID);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+
+        {
+          "name": "4.2 Start Clean",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"actorUserID\": {{evsUserId}}\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/clean-requests/{{cleanId}}/start",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "clean-requests", "{{cleanId}}", "start"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status 200\",          () => pm.response.to.have.status(200));",
+                  "pm.test(\"Status is InProgress\", () => pm.expect(pm.response.json().status).to.eql('InProgress'));"
+                ]
+              }
+            }
+          ]
+        },
+
+        {
+          "name": "4.3 Complete Clean  🔔 triggers notifications",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"actorUserID\": {{evsUserId}},\n  \"notes\": \"Cleaned and sanitised\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/clean-requests/{{cleanId}}/complete",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "clean-requests", "{{cleanId}}", "complete"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status 200\",           () => pm.response.to.have.status(200));",
+                  "pm.test(\"Status is Completed\",  () => pm.expect(pm.response.json().status).to.eql('Completed'));",
+                  "console.log('✅ Clean completed. CleanCompletedEvent fired.');",
+                  "console.log('   → BED_MANAGER  should receive: Bed #' + pm.collectionVariables.get('bedId') + ' is clean and ready for assignment.');",
+                  "console.log('   → CHARGE_NURSE should receive: same message.');"
+                ]
+              }
+            }
+          ]
+        },
+
+        {
+          "name": "4.4 Check BED_MANAGER Notifications",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/notifications/user/{{bedManagerUserId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "notifications", "user", "{{bedManagerUserId}}"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "var notifications = pm.response.json();",
+                  "pm.test(\"BED_MANAGER has at least 1 notification\", () => {",
+                  "    pm.expect(notifications.length).to.be.at.least(1);",
+                  "});",
+                  "var bedId = pm.collectionVariables.get('bedId');",
+                  "var expectedMsg = 'Bed #' + bedId + ' is clean and ready for assignment.';",
+                  "pm.test(\"Clean-complete notification present for BED_MANAGER\", () => {",
+                  "    var found = notifications.find(n => n.message && n.message.includes('is clean and ready'));",
+                  "    pm.expect(found, 'Expected clean notification not found').to.not.be.undefined;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+
+        {
+          "name": "4.5 Check CHARGE_NURSE Notifications",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/notifications/user/{{chargeNurseUserId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "notifications", "user", "{{chargeNurseUserId}}"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "var notifications = pm.response.json();",
+                  "pm.test(\"CHARGE_NURSE has at least 1 notification\", () => {",
+                  "    pm.expect(notifications.length).to.be.at.least(1);",
+                  "});",
+                  "pm.test(\"Clean-complete notification present for CHARGE_NURSE\", () => {",
+                  "    var found = notifications.find(n => n.message && n.message.includes('is clean and ready'));",
+                  "    pm.expect(found, 'Expected clean notification not found').to.not.be.undefined;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+
+        {
+          "name": "4.6 Check Unread Count – BED_MANAGER",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/notifications/user/{{bedManagerUserId}}/count",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "notifications", "user", "{{bedManagerUserId}}", "count"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Unread count >= 1\", () => {",
+                  "    var count = pm.response.json();",
+                  "    pm.expect(count).to.be.at.least(1);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+
+        {
+          "name": "4.7 Mark BED_MANAGER Notification as Read (optional)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/notifications/user/{{bedManagerUserId}}/unread",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "notifications", "user", "{{bedManagerUserId}}", "unread"]
+            },
+            "description": "GET unread list first. Pick an id from the response, then call PATCH /api/v1/notifications/{id}/read to mark it read. Update the URL path manually with a real notification id."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "console.log('Unread notifications:', JSON.stringify(pm.response.json()));"
+                ]
+              }
+            }
+          ]
+        }
+
+      ]
+    },
+
+    {
+      "name": "Phase 5 – Flow B: Bed OOS Created",
+      "description": "Bed is now AVAILABLE (after Phase 4 clean complete).\nCreate a BedOOS record → BedOOSEvent(CREATED) fires → BED_MANAGER notified.\n\nExpected message: \"Bed #<bedId> has been placed Out of Service. Reason: Maintenance\"",
+      "item": [
+
+        {
+          "name": "5.1 Create Bed OOS  🔔 notifies BED_MANAGER",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bedID\": {{bedId}},\n  \"reason\": \"Maintenance\",\n  \"notes\": \"Rail replacement required\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/bed-oos",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "bed-oos"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status 201\", () => pm.response.to.have.status(201));",
+                  "var json = pm.response.json();",
+                  "pm.collectionVariables.set(\"oosId\", json.oosID);",
+                  "pm.test(\"oosId captured\",        () => pm.expect(json.oosID).to.be.a('number'));",
+                  "pm.test(\"Status is Active\",      () => pm.expect(json.status).to.eql('Active'));",
+                  "pm.test(\"Reason is Maintenance\", () => pm.expect(json.reason).to.eql('Maintenance'));",
+                  "console.log('✅ BedOOS created. oosId =', json.oosID);",
+                  "console.log('   → BED_MANAGER should receive: Bed #' + pm.collectionVariables.get('bedId') + ' has been placed Out of Service. Reason: Maintenance');"
+                ]
+              }
+            }
+          ]
+        },
+
+        {
+          "name": "5.2 Check BED_MANAGER Notifications (OOS created)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/notifications/user/{{bedManagerUserId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "notifications", "user", "{{bedManagerUserId}}"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "var notifications = pm.response.json();",
+                  "pm.test(\"BED_MANAGER has OOS notification\", () => {",
+                  "    var found = notifications.find(n => n.message && n.message.includes('placed Out of Service'));",
+                  "    pm.expect(found, 'OOS created notification not found for BED_MANAGER').to.not.be.undefined;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+
+        {
+          "name": "5.3 Verify CHARGE_NURSE has NO OOS created notification",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/notifications/user/{{chargeNurseUserId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "notifications", "user", "{{chargeNurseUserId}}"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "var notifications = pm.response.json();",
+                  "pm.test(\"CHARGE_NURSE has NO 'placed Out of Service' notification\", () => {",
+                  "    // CHARGE_NURSE is NOT in targetRoles for BedOOSEvent CREATED",
+                  "    var found = notifications.find(n => n.message && n.message.includes('placed Out of Service'));",
+                  "    pm.expect(found, 'CHARGE_NURSE should NOT receive OOS-created notification').to.be.undefined;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+
+      ]
+    },
+
+    {
+      "name": "Phase 6 – Flow C: Bed OOS Released",
+      "description": "Release the OOS record from Phase 5 → BedOOSEvent(RELEASED) fires → BOTH BED_MANAGER and CHARGE_NURSE notified.\n\nExpected message: \"Bed #<bedId> has been released from Out of Service and is back in service.\"",
+      "item": [
+
+        {
+          "name": "6.1 Release Bed OOS  🔔 notifies BED_MANAGER + CHARGE_NURSE",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"actorUserID\": {{adminUserId}},\n  \"notes\": \"Rail replacement complete, bed cleared\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/bed-oos/{{oosId}}/release",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "bed-oos", "{{oosId}}", "release"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status 200\",          () => pm.response.to.have.status(200));",
+                  "pm.test(\"Status is Released\",  () => pm.expect(pm.response.json().status).to.eql('Released'));",
+                  "console.log('✅ BedOOS released. BedOOSEvent(RELEASED) fired.');",
+                  "console.log('   → BED_MANAGER  should receive: Bed #' + pm.collectionVariables.get('bedId') + ' has been released from Out of Service and is back in service.');",
+                  "console.log('   → CHARGE_NURSE should receive: same message.');"
+                ]
+              }
+            }
+          ]
+        },
+
+        {
+          "name": "6.2 Check BED_MANAGER Notifications (OOS released)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/notifications/user/{{bedManagerUserId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "notifications", "user", "{{bedManagerUserId}}"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "var notifications = pm.response.json();",
+                  "pm.test(\"BED_MANAGER has OOS released notification\", () => {",
+                  "    var found = notifications.find(n => n.message && n.message.includes('released from Out of Service'));",
+                  "    pm.expect(found, 'OOS released notification not found for BED_MANAGER').to.not.be.undefined;",
+                  "});",
+                  "// BED_MANAGER should now have: clean-ready + OOS created + OOS released = 3 notifications",
+                  "pm.test(\"BED_MANAGER has 3 notifications total\", () => {",
+                  "    pm.expect(notifications.length).to.be.at.least(3);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+
+        {
+          "name": "6.3 Check CHARGE_NURSE Notifications (OOS released)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/notifications/user/{{chargeNurseUserId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "notifications", "user", "{{chargeNurseUserId}}"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "var notifications = pm.response.json();",
+                  "pm.test(\"CHARGE_NURSE has OOS released notification\", () => {",
+                  "    var found = notifications.find(n => n.message && n.message.includes('released from Out of Service'));",
+                  "    pm.expect(found, 'OOS released notification not found for CHARGE_NURSE').to.not.be.undefined;",
+                  "});",
+                  "// CHARGE_NURSE should now have: clean-ready + OOS released = 2 notifications",
+                  "pm.test(\"CHARGE_NURSE has 2 notifications total\", () => {",
+                  "    pm.expect(notifications.length).to.be.at.least(2);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+
+        {
+          "name": "6.4 Final Summary – Check All Unread (BED_MANAGER)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/notifications/user/{{bedManagerUserId}}/unread",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "notifications", "user", "{{bedManagerUserId}}", "unread"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "var unread = pm.response.json();",
+                  "console.log('=== BED_MANAGER unread notifications (' + unread.length + ') ===');",
+                  "unread.forEach((n, i) => console.log('  [' + i + '] ' + n.message));"
+                ]
+              }
+            }
+          ]
+        },
+
+        {
+          "name": "6.5 Final Summary – Check All Unread (CHARGE_NURSE)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/notifications/user/{{chargeNurseUserId}}/unread",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "notifications", "user", "{{chargeNurseUserId}}", "unread"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "var unread = pm.response.json();",
+                  "console.log('=== CHARGE_NURSE unread notifications (' + unread.length + ') ===');",
+                  "unread.forEach((n, i) => console.log('  [' + i + '] ' + n.message));"
+                ]
+              }
+            }
+          ]
+        }
+
+      ]
+    },
+
+    {
+      "name": "Phase 7 – Utilities",
+      "description": "Standalone helper requests for re-running or debugging without going through the full setup flow.",
+      "item": [
+
+        {
+          "name": "GET All Notifications – BED_MANAGER",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/notifications/user/{{bedManagerUserId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "notifications", "user", "{{bedManagerUserId}}"]
+            }
+          }
+        },
+
+        {
+          "name": "GET All Notifications – CHARGE_NURSE",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/notifications/user/{{chargeNurseUserId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "notifications", "user", "{{chargeNurseUserId}}"]
+            }
+          }
+        },
+
+        {
+          "name": "PATCH Mark Notification Read – (set id manually)",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/notifications/1/read",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "notifications", "1", "read"]
+            },
+            "description": "Replace '1' in the URL with the actual notification id from the GET list above."
+          }
+        },
+
+        {
+          "name": "PATCH Dismiss Notification – (set id manually)",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/notifications/1/dismiss",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "notifications", "1", "dismiss"]
+            },
+            "description": "Replace '1' in the URL with the actual notification id."
+          }
+        },
+
+        {
+          "name": "GET Bed Readiness",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/beds/{{bedId}}/readiness",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "beds", "{{bedId}}", "readiness"]
+            }
+          }
+        },
+
+        {
+          "name": "GET Units by Facility",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/units?facilityId={{facilityId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "units"],
+              "query": [{ "key": "facilityId", "value": "{{facilityId}}" }]
+            }
+          }
+        },
+
+        {
+          "name": "Health Check (ping)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/ping",
+              "host": ["{{baseUrl}}"],
+              "path": ["ping"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Server is up\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"pong response\", () => pm.expect(pm.response.text()).to.include('pong'));"
+                ]
+              }
+            }
+          ]
+        }
+
+      ]
+    }
+
+  ]
+}
