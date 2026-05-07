@@ -13,10 +13,10 @@ public class Unit {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Integer unitID;
+    private Long unitID;
 
     @NotNull(message = "FacilityID is required")
-    private Integer facilityID;
+    private Long facilityID;
 
     @NotBlank(message = "Unit name cannot be empty")
     private String name;
@@ -32,19 +32,19 @@ public class Unit {
     @NotNull(message = "Status is required")
     private UnitStatus status;
 
-    public Integer getUnitID() {
+    public Long getUnitID() {
         return unitID;
     }
 
-    public void setUnitID(Integer unitID) {
+    public void setUnitID(Long unitID) {
         this.unitID = unitID;
     }
 
-    public Integer getFacilityID() {
+    public Long getFacilityID() {
         return facilityID;
     }
 
-    public void setFacilityID(Integer facilityID) {
+    public void setFacilityID(Long facilityID) {
         this.facilityID = facilityID;
     }
 

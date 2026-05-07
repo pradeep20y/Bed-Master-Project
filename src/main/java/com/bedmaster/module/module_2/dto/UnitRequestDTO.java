@@ -9,7 +9,7 @@ public class UnitRequestDTO {
 
     @NotNull(message = "Facility ID is required")
     @Schema(description = "Facility ID", example = "10")
-    private Integer facilityID;
+    private Long facilityID;
 
     @NotBlank(message = "Unit name is required")
     @Schema(description = "Unit name", example = "ICU Unit A")
@@ -27,10 +27,10 @@ public class UnitRequestDTO {
     @Schema(description = "Unit status", example = "ACTIVE")
     private String status;
 
-    public Integer getFacilityID() {
+    public Long getFacilityID() {
         return facilityID;
     }
-    public void setFacilityID(Integer facilityID) {
+    public void setFacilityID(Long facilityID) {
         this.facilityID = facilityID;
     }
 

@@ -12,10 +12,10 @@ public class Room {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Integer roomID;
+    private Long roomID;
 
     @NotNull(message = "UnitID is required")
-    private Integer unitID;
+    private Long unitID;
 
     @NotBlank(message = "Room number cannot be empty")
     private String roomNumber;
@@ -28,19 +28,19 @@ public class Room {
     @NotNull(message = "Status is required")
     private RoomStatus status;
 
-    public Integer getRoomID() {
+    public Long getRoomID() {
         return roomID;
     }
 
-    public void setRoomID(Integer roomID) {
+    public void setRoomID(Long roomID) {
         this.roomID = roomID;
     }
 
-    public Integer getUnitID() {
+    public Long getUnitID() {
         return unitID;
     }
 
-    public void setUnitID(Integer unitID) {
+    public void setUnitID(Long unitID) {
         this.unitID = unitID;
     }
 

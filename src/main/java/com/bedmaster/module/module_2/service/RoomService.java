@@ -35,7 +35,7 @@ public class RoomService {
 
 
     // ✅ GET – Rooms by Unit
-    public List<RoomResponseDTO> getRoomsByUnit(Integer unitId) {
+    public List<RoomResponseDTO> getRoomsByUnit(Long unitId) {
         return roomRepository.findByUnitID(unitId)
                 .stream()
                 .map(this::convertToDto)
@@ -43,7 +43,7 @@ public class RoomService {
     }
 
     // ✅ PATCH – Update Room Status
-    public RoomResponseDTO updateRoomStatus(Integer roomId, String status) {
+    public RoomResponseDTO updateRoomStatus(Long roomId, String status) {
 
         Room room = roomRepository.findById(roomId)
                 .orElseThrow(() -> new RoomNotFoundException(roomId));

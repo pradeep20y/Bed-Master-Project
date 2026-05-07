@@ -3,6 +3,7 @@ package com.bedmaster.module.module_2.service;
 import com.bedmaster.module.module_2.dto.BedReadinessResponseDTO;
 import com.bedmaster.module.module_2.dto.BedRequestDTO;
 import com.bedmaster.module.module_2.dto.BedResponseDTO;
+import com.bedmaster.module.module_2.dto.RoutingBedDTO;
 import com.bedmaster.module.module_2.entity.Bed;
 import com.bedmaster.module.module_2.entity.Room;
 import com.bedmaster.module.module_2.entity.Unit;
@@ -62,7 +63,7 @@ public class BedService {
         }
     }
 
-    public List<BedResponseDTO> getBedsByRoom(Integer roomId) {
+    public List<BedResponseDTO> getBedsByRoom(Long roomId) {
         return bedRepository.findByRoomID(roomId)
                 .stream()
                 .map(this::convertToDto)
@@ -165,10 +166,36 @@ public class BedService {
         return convertToDto(bedRepository.save(bed));
     }
 
+
+
+    public List<RoutingBedDTO> getAvailableBedsForRouting() {
+        return bedRepository.findAll().stream()
+                .filter(bed -> bed.getStatus() == BedStatus.AVAILABLE)
+                .map(bed -> {
+                    Room room = roomRepository.findById(bed.getRoomID()).orElse(null);
+                    if (room == null) return null;
+
+                    Unit unit = unitRepository.findById(room.getUnitID()).orElse(null);
+                    if (unit == null) return null;
+
+                    return new RoutingBedDTO(
+                            bed.getBedID(),
+                            extractEnabledAttributes(bed.getAttributesJson()),
+                            room.getGender().name(),
+                            unit.getSpecialty().name()
+                    );
+                })
+                .filter(dto -> dto != null)
+                .collect(Collectors.toList());
+    }
+
+
+
     private BedResponseDTO convertToDto(Bed bed) {
 
         BedResponseDTO dto = new BedResponseDTO();
 
+        // ✅ FIXED naming
         dto.setBedId(bed.getBedID());
         dto.setRoomID(bed.getRoomID());
         dto.setBedNumber(bed.getBedNumber());

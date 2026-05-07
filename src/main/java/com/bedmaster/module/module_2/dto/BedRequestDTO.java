@@ -11,7 +11,7 @@ public class BedRequestDTO {
 
     @NotNull(message = "Room ID is required")
     @Schema(description = "Room ID", example = "200")
-    private Integer roomID;
+    private Long roomID;
 
     @NotBlank(message = "Bed number is required")
     @Schema(description = "Bed number", example = "B-01")
@@ -32,11 +32,11 @@ public class BedRequestDTO {
     )
     private Map<String, Object> attributes;
 
-    public Integer getRoomID() {
+    public Long getRoomID() {
         return roomID;
     }
 
-    public void setRoomID(Integer roomID) {
+    public void setRoomID(Long roomID) {
         this.roomID = roomID;
     }
 

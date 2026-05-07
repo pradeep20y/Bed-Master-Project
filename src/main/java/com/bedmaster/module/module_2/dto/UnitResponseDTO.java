@@ -6,10 +6,10 @@ import io.swagger.v3.oas.annotations.media.Schema;
 public class UnitResponseDTO {
 
     @Schema(description = "Unit ID", example = "100")
-    private Integer unitID;
+    private Long unitID;
 
     @Schema(description = "Facility ID", example = "10")
-    private Integer facilityID;
+    private Long facilityID;
 
     @Schema(description = "Unit name", example = "ICU Unit A")
     private String name;
@@ -23,17 +23,17 @@ public class UnitResponseDTO {
     @Schema(description = "Unit status", example = "ACTIVE")
     private String status;
 
-    public Integer getUnitID() {
+    public Long getUnitID() {
         return unitID;
     }
-    public void setUnitID(Integer unitID) {
+    public void setUnitID(Long unitID) {
         this.unitID = unitID;
     }
 
-    public Integer getFacilityID() {
+    public Long getFacilityID() {
         return facilityID;
     }
-    public void setFacilityID(Integer facilityID) {
+    public void setFacilityID(Long facilityID) {
         this.facilityID = facilityID;
     }
 

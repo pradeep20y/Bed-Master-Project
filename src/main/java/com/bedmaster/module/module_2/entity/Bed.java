@@ -17,7 +17,7 @@ public class Bed {
     private Long bedID;
 
     @NotNull(message = "RoomID is required")
-    private Integer roomID;
+    private Long roomID;
 
     @NotBlank(message = "Bed number cannot be empty")
     private String bedNumber;
@@ -44,11 +44,11 @@ public class Bed {
         this.bedID = bedID;
     }
 
-    public Integer getRoomID() {
+    public Long getRoomID() {
         return roomID;
     }
 
-    public void setRoomID(Integer roomID) {
+    public void setRoomID(Long roomID) {
         this.roomID = roomID;
     }
 

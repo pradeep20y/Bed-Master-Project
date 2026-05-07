@@ -11,7 +11,7 @@ public class BedResponseDTO {
     private Long bedId;
 
     @Schema(description = "Room ID this bed belongs to", example = "200")
-    private Integer roomID;
+    private Long roomID;
 
     @Schema(description = "Bed number", example = "B-01")
     private String bedNumber;
@@ -38,11 +38,11 @@ public class BedResponseDTO {
         this.bedId = bedId;
     }
 
-    public Integer getRoomID() {
+    public Long getRoomID() {
         return roomID;
     }
 
-    public void setRoomID(Integer roomID) {
+    public void setRoomID(Long roomID) {
         this.roomID = roomID;
     }
 

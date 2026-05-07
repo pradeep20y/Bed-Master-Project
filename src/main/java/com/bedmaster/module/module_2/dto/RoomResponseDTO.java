@@ -8,10 +8,10 @@ import lombok.Data;
 public class RoomResponseDTO {
 
     @Schema(description = "Room ID", example = "200")
-    private Integer roomID;
+    private Long roomID;
 
     @Schema(description = "Unit ID", example = "100")
-    private Integer unitID;
+    private Long unitID;
 
     @Schema(description = "Room number", example = "R-101")
     private String roomNumber;

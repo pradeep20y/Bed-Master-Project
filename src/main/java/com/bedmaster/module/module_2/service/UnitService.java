@@ -33,14 +33,14 @@ public class UnitService {
 
     }
 
-    public List<UnitResponseDTO> getUnitsByFacility(Integer facilityId) {
+    public List<UnitResponseDTO> getUnitsByFacility(Long facilityId) {
         return unitRepository.findByFacilityID(facilityId)
                 .stream()
                 .map(this::convertToDto)
                 .collect(Collectors.toList());
     }
 
-    public UnitResponseDTO updateUnitStatus(Integer unitId, String status) {
+    public UnitResponseDTO updateUnitStatus(Long unitId, String status) {
 
         Unit unit = unitRepository.findById(unitId)
                 .orElseThrow(() -> new UnitNotFoundException(unitId));

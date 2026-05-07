@@ -11,7 +11,7 @@ public class Facility {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Integer facilityID;
+    private Long facilityID;
 
     @NotBlank(message = "Facility name cannot be empty")
     private String name;
@@ -23,11 +23,11 @@ public class Facility {
     @NotNull
     private FacilityStatus status;
 
-    public Integer getFacilityID() {
+    public Long getFacilityID() {
         return facilityID;
     }
 
-    public void setFacilityID(Integer facilityID) {
+    public void setFacilityID(Long facilityID) {
         this.facilityID = facilityID;
     }
 

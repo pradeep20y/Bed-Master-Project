@@ -33,7 +33,7 @@ public class UnitController {
     @PatchMapping("/{unitId}/status")
     public UnitResponseDTO updateUnitStatus(
             @Parameter(description = "Unit ID", example = "100")
-            @PathVariable Integer unitId,
+            @PathVariable Long unitId,
             @Valid @RequestBody UnitStatusUpdateDTO request) {
 
         return unitService.updateUnitStatus(unitId, request.getStatus());
@@ -46,7 +46,7 @@ public class UnitController {
     @GetMapping
     public List<UnitResponseDTO> getUnitsByFacility(
             @Parameter(description = "Facility ID", example = "10")
-            @RequestParam Integer facilityId) {
+            @RequestParam Long facilityId) {
 
         return unitService.getUnitsByFacility(facilityId);
     }

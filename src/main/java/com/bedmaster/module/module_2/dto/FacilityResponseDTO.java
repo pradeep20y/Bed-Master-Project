@@ -9,7 +9,7 @@ public class FacilityResponseDTO {
             description = "Facility ID",
             example = "10"
     )
-    private Integer facilityID;
+    private Long facilityID;
 
     @Schema(
             description = "Facility name",
@@ -29,10 +29,10 @@ public class FacilityResponseDTO {
     )
     private String status;
 
-    public Integer getFacilityID() {
+    public Long getFacilityID() {
         return facilityID;
     }
-    public void setFacilityID(Integer facilityID) {
+    public void setFacilityID(Long facilityID) {
         this.facilityID = facilityID;
     }
 

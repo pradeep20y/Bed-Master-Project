@@ -4,6 +4,7 @@ import com.bedmaster.module.module_2.dto.BedReadinessResponseDTO;
 import com.bedmaster.module.module_2.dto.BedRequestDTO;
 import com.bedmaster.module.module_2.dto.BedResponseDTO;
 import com.bedmaster.module.module_2.dto.BedStatusUpdateDTO;
+import com.bedmaster.module.module_2.dto.RoutingBedDTO;
 import com.bedmaster.module.module_2.service.BedService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -47,9 +48,18 @@ public class BedController {
     @GetMapping
     public List<BedResponseDTO> getBedsByRoom(
             @Parameter(description = "Room ID", example = "200")
-            @RequestParam Integer roomId) {
+            @RequestParam Long roomId) {
 
         return bedService.getBedsByRoom(roomId);
+    }
+
+    @Operation(
+            summary = "Get available beds for routing",
+            description = "Returns all AVAILABLE beds with room policy and unit type for the routing engine"
+    )
+    @GetMapping("/available-for-routing")
+    public List<RoutingBedDTO> getAvailableBedsForRouting() {
+        return bedService.getAvailableBedsForRouting();
     }
 
     @Operation(

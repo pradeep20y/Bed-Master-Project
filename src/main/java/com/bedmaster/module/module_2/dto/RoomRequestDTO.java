@@ -11,7 +11,7 @@ public class RoomRequestDTO {
 
     @NotNull(message = "Unit ID is required")
     @Schema(description = "Unit ID", example = "100")
-    private Integer unitID;
+    private Long unitID;
 
     @NotBlank(message = "Room number is required")
     @Schema(description = "Room number", example = "R-101")

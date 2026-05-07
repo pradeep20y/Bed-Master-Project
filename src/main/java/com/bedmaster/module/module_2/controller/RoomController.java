@@ -33,7 +33,7 @@ public class RoomController {
     @PatchMapping("/{roomId}/status")
     public RoomResponseDTO updateRoomStatus(
             @Parameter(description = "Room ID", example = "200")
-            @PathVariable Integer roomId,
+            @PathVariable Long roomId,
             @Valid @RequestBody RoomStatusUpdateDTO request) {
 
         return roomService.updateRoomStatus(roomId, request.getStatus());
@@ -46,7 +46,7 @@ public class RoomController {
     @GetMapping
     public List<RoomResponseDTO> getRoomsByUnit(
             @Parameter(description = "Unit ID", example = "100")
-            @RequestParam Integer unitId) {
+            @RequestParam Long unitId) {
 
         return roomService.getRoomsByUnit(unitId);
     }
