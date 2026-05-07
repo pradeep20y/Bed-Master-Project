@@ -1,5 +1,11 @@
 package com.bedmaster.module.module_5.enums;
 
+/**
+ * UnitType
+ *
+ * Represents the type of hospital unit a bed belongs to.
+ * Used in routing to match patient specialty needs against bed unit type.
+ */
 public enum UnitType {
     ICU,
     MED_SURG,
