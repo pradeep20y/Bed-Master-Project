@@ -1,0 +1,160 @@
+[33mcommit e6bec62a541394a454249b700ddce3fc4b6811a8[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mreview/dev-merge-check[m[33m, [m[1;31morigin/review/dev-merge-check[m[33m)[m
+Merge: 2d0f290 d30159f
+Author: Laaranie <laaraniedhanasekar@gmail.com>
+Date:   Fri May 8 09:33:38 2026 +0530
+
+    Merge remote-tracking branch 'origin/review/dev-merge-check' into review/dev-merge-check
+
+[33mcommit 2d0f2900a3475acce75121667ebe7cb1f8f971d2[m
+Author: Laaranie <laaraniedhanasekar@gmail.com>
+Date:   Fri May 8 09:32:21 2026 +0530
+
+    added comments to AdmissionRequest and TriageNotes endpoints
+
+[33mcommit d30159f2ee4c16ca18991969f5a29cc3a86ca085[m
+Author: R <2480125@cognizant.com>
+Date:   Thu May 7 17:26:27 2026 +0530
+
+    added comments to all module 5 files
+
+[33mcommit 1a2ef8b84201d46325d73476a89f214cece3baeb[m
+Merge: 7a5f7b9 153095d
+Author: pradeep20y <pradeepsv071204@gmail.com>
+Date:   Thu May 7 11:36:38 2026 +0530
+
+    Merged triage&Routing into dev
+
+[33mcommit 153095d8a0e6f5909c5ac69593e9ce7e59fbe7f5[m
+Author: pradeep20y <pradeepsv071204@gmail.com>
+Date:   Wed May 6 17:57:38 2026 +0530
+
+    refactored
+
+[33mcommit 7a5f7b9f506c5a7abb76f1b8c57fbf4459e8f76c[m[33m ([m[1;31morigin/dev[m[33m)[m
+Author: pradeep20y <pradeepsv071204@gmail.com>
+Date:   Wed May 6 14:54:44 2026 +0530
+
+    implemented notification for evs module - need testing evaluation
+
+[33mcommit ac219f48339070f6baf22fc84a368896f537e9ca[m
+Merge: a3a8236 7376e08
+Author: pradeep20y <pradeepsv071204@gmail.com>
+Date:   Wed May 6 13:54:03 2026 +0530
+
+    implemented evs+bed, noti+dis
+
+[33mcommit 7376e08f2af680a9e25cef4682cd397080cfdc17[m[33m ([m[1;31morigin/evs[m[33m)[m
+Author: pradeep20y <pradeepsv071204@gmail.com>
+Date:   Wed May 6 09:15:53 2026 +0530
+
+    re-factored module 2 and 6
+
+[33mcommit ce0e24107b4720d924230b4841e68eedc4aa3d3e[m
+Author: R <2480125@cognizant.com>
+Date:   Tue May 5 16:58:35 2026 +0530
+
+    initial commit - integrated module 2, 3 and 5
+
+[33mcommit 91ffc89ceba8a5e9a1a9e09d682469b27acebe19[m
+Author: I <2480340@cognizant.com>
+Date:   Tue May 5 14:34:19 2026 +0530
+
+    Integrating with module 2 with my module 6
+
+[33mcommit f11bca8c215fa5f469a6f1ebe66cd413898001d9[m
+Author: D <2480166@cognizant.com>
+Date:   Tue May 5 12:34:02 2026 +0530
+
+    Module 3 + Module 5 integration — routing engine wired to admission module
+
+[33mcommit a3a8236c19ab81c196c5f72ffba8012dbafc64fa[m
+Author: pradeep20y <pradeepsv071204@gmail.com>
+Date:   Tue May 5 10:39:38 2026 +0530
+
+    implemented module 1 with module 7 and 9
+
+[33mcommit ba37b64f619cddc1c39222fad506bf8e66992eed[m
+Author: I <2480340@cognizant.com>
+Date:   Mon May 4 15:29:27 2026 +0530
+
+    Update evs 4/5/26
+
+[33mcommit 5f1b5bec8c47483edffc676731aad844f26e65eb[m
+Merge: 97fee0a fbaf09e
+Author: pradeep20y <pradeepsv071204@gmail.com>
+Date:   Fri May 1 15:28:27 2026 +0530
+
+    Integration-module 9 & 7. need modulue 1 2 and 4 to complete
+
+[33mcommit 37124c7542bef8e743d819279095a565bd433f1d[m
+Author: I <2480340@cognizant.com>
+Date:   Tue Apr 28 15:20:25 2026 +0530
+
+    Final fix for enums
+
+[33mcommit fbaf09e9a41f9894e1c0eb1ff74c7aab6a01fbb5[m[33m ([m[1;31morigin/discharge[m[33m)[m
+Author: G V <2479415@cognizant.com>
+Date:   Tue Apr 28 14:25:55 2026 +0530
+
+    discharge
+
+[33mcommit 97fee0a416e9fda168c52c137f115f2d674b2247[m[33m ([m[1;31morigin/notification[m[33m)[m
+Author: pradeep20y <2480367@cognizant.com>
+Date:   Tue Apr 28 14:23:45 2026 +0530
+
+    notification module
+
+[33mcommit a6427af0c178dc705e99cdc19c535bd7ce639da4[m
+Author: D <2480166@cognizant.com>
+Date:   Tue Apr 28 12:21:32 2026 +0530
+
+    Module 3 - Admission Request and Triage Module
+
+[33mcommit e183e76a8551d6de771c9b05387c35b380057927[m[33m ([m[1;31morigin/main[m[33m, [m[1;31morigin/HEAD[m[33m, [m[1;32mmain[m[33m)[m
+Author: manojkumar3910 <164040403+manojkumar3910@users.noreply.github.com>
+Date:   Tue Apr 28 11:34:06 2026 +0530
+
+    Update README with project analysis and technology stack details
+
+[33mcommit b04468ded90b957866a7d7a650899f9eb8174bf0[m
+Author: manojkumar3910 <164040403+manojkumar3910@users.noreply.github.com>
+Date:   Fri Mar 27 21:50:08 2026 +0530
+
+    Update application.properties
+
+[33mcommit d05a959700bee84505d7410bdc7df73ab9a67c33[m
+Author: manojkumar3910 <164040403+manojkumar3910@users.noreply.github.com>
+Date:   Fri Mar 27 21:49:30 2026 +0530
+
+    Update application.properties with new configuration settings
+
+[33mcommit 82f22254813a9990020b03017b8089200073e03f[m
+Author: D <2480326@cognizant.com>
+Date:   Wed Mar 25 15:19:40 2026 +0530
+
+    all package entity controller created
+
+[33mcommit 05ad5818b2e948bf8791bf932a7f23f7dfd3575b[m
+Author: D <2480326@cognizant.com>
+Date:   Wed Mar 25 15:00:29 2026 +0530
+
+    added module
+
+[33mcommit 825d0c7e3614cca2283b33448dd20bdcd098cbcb[m
+Merge: 462e232 d4c808e
+Author: D <2480326@cognizant.com>
+Date:   Wed Mar 25 14:47:18 2026 +0530
+
+    Initial commit
+
+[33mcommit 462e232c4ec49f04ad3d42090e6dd6019de6d670[m
+Author: D <2480326@cognizant.com>
+Date:   Wed Mar 25 14:36:07 2026 +0530
+
+    Initial commit
+
+[33mcommit d4c808eb39f2fe95a4b22a1953653b0901958d39[m
+Author: manojkumar3910 <164040403+manojkumar3910@users.noreply.github.com>
+Date:   Fri Mar 13 11:30:42 2026 +0530
+
+    Initial commit
