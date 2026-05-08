@@ -1,5 +1,8 @@
 package com.bedmaster.module.module_5.dto;
 
+//BedMatchResponse
+//Returned by the routing engine for every bed evaluation
+
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
