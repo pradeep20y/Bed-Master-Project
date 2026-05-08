@@ -1,6 +1,9 @@
-package com.bedmaster.bed_service.dto.response;
+// Purpose: outgoing payload describing a patient stay.
+// Changed: package moved from com.bedmaster.bed_service.dto.response to com.bedmaster.module.module_4.dto.response;
+//          StayStatus import updated to the module_4 namespace.
+package com.bedmaster.module.module_4.dto.response;
 
-import com.bedmaster.bed_service.enums.StayStatus;
+import com.bedmaster.module.module_4.enums.StayStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Builder;

@@ -1,8 +1,11 @@
-package com.bedmaster.bed_service.controller;
+// Purpose: REST endpoints for the patient transfer-order workflow (create/approve/complete/cancel).
+// Changed: package moved from com.bedmaster.bed_service.controller to com.bedmaster.module.module_4.controller;
+//          DTO and service imports updated to the module_4 namespace.
+package com.bedmaster.module.module_4.controller;
 
-import com.bedmaster.bed_service.dto.request.TransferOrderRequest;
-import com.bedmaster.bed_service.dto.response.TransferOrderResponse;
-import com.bedmaster.bed_service.service.TransferOrderService;
+import com.bedmaster.module.module_4.dto.request.TransferOrderRequest;
+import com.bedmaster.module.module_4.dto.response.TransferOrderResponse;
+import com.bedmaster.module.module_4.service.TransferOrderService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;

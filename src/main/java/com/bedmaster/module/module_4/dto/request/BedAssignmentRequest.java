@@ -1,6 +1,12 @@
-package com.bedmaster.bed_service.dto.request;
+// Purpose: incoming payload for assigning a bed to a patient/request.
+// Changed: package moved from com.bedmaster.bed_service.dto.request to com.bedmaster.module.module_4.dto.request;
+//          AssignmentStatus import updated to the module_4 namespace;
+//          unitId field added so BedAssignmentService can populate PatientStay.currentUnitID
+//          and so module_9's BedAssignmentNotificationListener can resolve which unit's
+//          charge nurses to notify on CONFIRMED assignments.
+package com.bedmaster.module.module_4.dto.request;
 
-import com.bedmaster.bed_service.enums.AssignmentStatus;
+import com.bedmaster.module.module_4.enums.AssignmentStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -17,6 +23,10 @@ public class BedAssignmentRequest {
     @NotNull(message = "Bed ID is required")
     @Schema(description = "Bed to assign", example = "201")
     private Long bedId;
+
+    @NotNull(message = "Unit ID is required")
+    @Schema(description = "Unit the bed belongs to (used to resolve the receiving charge nurse)", example = "10")
+    private Long unitId;
 
     @NotBlank(message = "Assigned by is required")
     @Schema(description = "Name or ID of the staff assigning the bed", example = "Dr. Smith")

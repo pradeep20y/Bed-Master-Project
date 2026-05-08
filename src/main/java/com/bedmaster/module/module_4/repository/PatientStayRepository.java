@@ -1,11 +1,12 @@
-package com.bedmaster.bed_service.repository;
+// Purpose: Spring Data JPA repository for PatientStay entities.
+// Changed: package moved from com.bedmaster.bed_service.repository to com.bedmaster.module.module_4.repository;
+//          PatientStay import updated to the module_4 namespace; derived query name kept as
+//          findByCurrentBedID after PatientStay field rename to currentBedID.
+package com.bedmaster.module.module_4.repository;
 
-import com.bedmaster.bed_service.entity.PatientStay;
+import com.bedmaster.module.module_4.entity.PatientStay;
 import org.springframework.data.jpa.repository.JpaRepository;
 
-
-
-public interface PatientStayRepository extends JpaRepository<PatientStay,Long> {
-    PatientStay findByCurrentBedID(Long bedId);//sample
-//    List<PatientStay> findByPatientID(Long PatientID  );
+public interface PatientStayRepository extends JpaRepository<PatientStay, Long> {
+    PatientStay findByCurrentBedID(Long bedId);
 }

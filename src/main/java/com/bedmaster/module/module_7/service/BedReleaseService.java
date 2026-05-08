@@ -1,3 +1,8 @@
+// Wired to module_4: createRelease now validates the incoming stayID against PatientStayRepository
+// up front (in addition to the existing DischargePlan-COMPLETED check), so a BedRelease can never
+// be created for a non-existent PatientStay.
+// Added: PatientStayRepository dependency (constructor-injected) and an existsById check at the top
+// of createRelease that throws ResourceNotFoundException when the stay is missing.
 package com.bedmaster.module.module_7.service;
 
 import com.bedmaster.module.common.events.BedReleasedEvent;
@@ -5,6 +10,7 @@ import com.bedmaster.module.common.exceptions.BusinessRuleViolationException;
 import com.bedmaster.module.common.exceptions.ResourceNotFoundException;
 import com.bedmaster.module.module_1.annotation.AuditLog;
 import com.bedmaster.module.module_1.entity.UserRole;
+import com.bedmaster.module.module_4.repository.PatientStayRepository;
 import com.bedmaster.module.module_7.dto.BedReleaseRequestDTO;
 import com.bedmaster.module.module_7.dto.BedReleaseResponseDTO;
 import com.bedmaster.module.module_7.entity.BedRelease;
@@ -26,15 +32,18 @@ public class BedReleaseService {
 
     private final BedReleaseRepository bedReleaseRepository;
     private final DischargePlanRepository dischargePlanRepository;
+    private final PatientStayRepository patientStayRepository;
     private final ApplicationEventPublisher eventPublisher;
     private final BedReleaseMapper mapper;
 
     public BedReleaseService(BedReleaseRepository bedReleaseRepository,
                              DischargePlanRepository dischargePlanRepository,
+                             PatientStayRepository patientStayRepository,
                              ApplicationEventPublisher eventPublisher,
                              BedReleaseMapper mapper) {
         this.bedReleaseRepository = bedReleaseRepository;
         this.dischargePlanRepository = dischargePlanRepository;
+        this.patientStayRepository = patientStayRepository;
         this.eventPublisher = eventPublisher;
         this.mapper = mapper;
     }
@@ -42,6 +51,9 @@ public class BedReleaseService {
 //    @AuditLog(action = "BED_RELEASE_CREATE")
     @Transactional
     public BedReleaseResponseDTO createRelease(BedReleaseRequestDTO dto) {
+        if (!patientStayRepository.existsById(dto.getStayID())) {
+            throw new ResourceNotFoundException("PatientStay", dto.getStayID());
+        }
         DischargePlan plan = dischargePlanRepository.findByStayID(dto.getStayID())
                 .orElseThrow(() -> new ResourceNotFoundException(
                     "DischargePlan for Stay ID " + dto.getStayID(), dto.getStayID()));

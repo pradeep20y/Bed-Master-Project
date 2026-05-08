@@ -1,12 +1,18 @@
-package com.bedmaster.bed_service.service;
+// Purpose: business logic for the transfer-order lifecycle (create, approve, complete, cancel).
+// Changed: package moved from com.bedmaster.bed_service.service to com.bedmaster.module.module_4.service;
+//          DTO/entity/enum/repository imports updated to the module_4 namespace;
+//          ResourceNotFoundException now sourced from com.bedmaster.module.common.exceptions
+//          (the local module_4 copy was deleted to avoid duplicating the shared advice);
+//          BadRequestException already came from common.exceptions and is left as-is.
+package com.bedmaster.module.module_4.service;
 
-import com.bedmaster.bed_service.dto.request.TransferOrderRequest;
-import com.bedmaster.bed_service.dto.response.TransferOrderResponse;
-import com.bedmaster.bed_service.entity.TransferOrder;
-import com.bedmaster.bed_service.enums.TransferStatus;
 import com.bedmaster.module.common.exceptions.BadRequestException;
-import com.bedmaster.bed_service.exception.ResourceNotFoundException;
-import com.bedmaster.bed_service.repository.TransferOrderRepository;
+import com.bedmaster.module.common.exceptions.ResourceNotFoundException;
+import com.bedmaster.module.module_4.dto.request.TransferOrderRequest;
+import com.bedmaster.module.module_4.dto.response.TransferOrderResponse;
+import com.bedmaster.module.module_4.entity.TransferOrder;
+import com.bedmaster.module.module_4.enums.TransferStatus;
+import com.bedmaster.module.module_4.repository.TransferOrderRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;

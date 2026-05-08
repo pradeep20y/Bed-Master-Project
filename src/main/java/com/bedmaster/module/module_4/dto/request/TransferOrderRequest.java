@@ -1,7 +1,10 @@
-package com.bedmaster.bed_service.dto.request;
+// Purpose: incoming payload for creating a patient transfer order.
+// Changed: package moved from com.bedmaster.bed_service.dto.request to com.bedmaster.module.module_4.dto.request;
+//          enum imports updated to the module_4 namespace.
+package com.bedmaster.module.module_4.dto.request;
 
-import com.bedmaster.bed_service.enums.TransferReason;
-import com.bedmaster.bed_service.enums.TransferType;
+import com.bedmaster.module.module_4.enums.TransferReason;
+import com.bedmaster.module.module_4.enums.TransferType;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;

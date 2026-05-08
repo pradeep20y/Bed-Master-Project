@@ -1,14 +1,27 @@
-package com.bedmaster.bed_service.service;
+// Purpose: business logic for reading patient stays, discharging patients, and reporting bed status.
+// Changed: package moved from com.bedmaster.bed_service.service to com.bedmaster.module.module_4.service;
+//          DTO/entity/enum/repository imports updated to the module_4 namespace;
+//          ResourceNotFoundException and BadRequestException now sourced from
+//          com.bedmaster.module.common.exceptions (the local module_4 copies were deleted);
+//          Lombok-generated getters updated for the renamed camelCase PatientStay fields
+//          (getStayID, getPatientID, getAdmissionDate, getCurrentUnitID, getCurrentBedID,
+//           getAttendingProviderID);
+//          dischargePatient now publishes PatientDischargedEvent so module_7 can auto-create
+//          a BedRelease (which in turn fires BedReleasedEvent and notifies EVS via module_9).
+//          ApplicationEventPublisher is injected via @RequiredArgsConstructor.
+package com.bedmaster.module.module_4.service;
 
-import com.bedmaster.bed_service.dto.response.BedStatusResponse;
-import com.bedmaster.bed_service.dto.response.PatientStayResponse;
-import com.bedmaster.bed_service.entity.PatientStay;
-import com.bedmaster.bed_service.enums.StayStatus;
+import com.bedmaster.module.common.events.PatientDischargedEvent;
 import com.bedmaster.module.common.exceptions.BadRequestException;
-import com.bedmaster.bed_service.exception.ResourceNotFoundException;
-import com.bedmaster.bed_service.repository.PatientStayRepository;
+import com.bedmaster.module.common.exceptions.ResourceNotFoundException;
+import com.bedmaster.module.module_4.dto.response.BedStatusResponse;
+import com.bedmaster.module.module_4.dto.response.PatientStayResponse;
+import com.bedmaster.module.module_4.entity.PatientStay;
+import com.bedmaster.module.module_4.enums.StayStatus;
+import com.bedmaster.module.module_4.repository.PatientStayRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -20,6 +33,7 @@ import java.util.List;
 public class PatientStayService {
 
     private final PatientStayRepository patientStayRepository;
+    private final ApplicationEventPublisher eventPublisher;
 
     public List<PatientStayResponse> getAllPatientStays() {
         log.debug("Fetching all patient stays");
@@ -43,8 +57,20 @@ public class PatientStayService {
             throw new BadRequestException("Patient with stay id " + stayId + " is already discharged");
         }
         stay.setStatus(StayStatus.DISCHARGED);
-        PatientStayResponse response = toResponse(patientStayRepository.save(stay));
-        log.info("Patient with stay id {} successfully discharged from bed {}", stayId, stay.getCurrentBedID());
+        PatientStay saved = patientStayRepository.save(stay);
+        PatientStayResponse response = toResponse(saved);
+        log.info("Patient with stay id {} successfully discharged from bed {}", stayId, saved.getCurrentBedID());
+
+        // Trigger downstream BedRelease creation in module_7. The listener runs synchronously
+        // in this transaction, so a failure to create the release rolls back the discharge —
+        // ensuring PatientStay.DISCHARGED and BedRelease never drift apart.
+        eventPublisher.publishEvent(new PatientDischargedEvent(
+                this,
+                saved.getStayID(),
+                saved.getCurrentBedID(),
+                saved.getCurrentUnitID()
+        ));
+
         return response;
     }
 

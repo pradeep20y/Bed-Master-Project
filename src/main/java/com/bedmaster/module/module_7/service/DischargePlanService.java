@@ -1,3 +1,7 @@
+// Wired to module_4: createPlan now validates the incoming stayID against PatientStayRepository
+// before persisting, so a DischargePlan can never be created for a non-existent PatientStay.
+// Added: PatientStayRepository dependency (constructor-injected) and an existsById check in createPlan
+// that throws ResourceNotFoundException when the stay is missing.
 package com.bedmaster.module.module_7.service;
 
 import com.bedmaster.module.common.events.DischargeCompletedEvent;
@@ -5,6 +9,7 @@ import com.bedmaster.module.common.exceptions.BusinessRuleViolationException;
 import com.bedmaster.module.common.exceptions.ResourceNotFoundException;
 import com.bedmaster.module.module_1.annotation.AuditLog;
 import com.bedmaster.module.module_1.entity.UserRole;
+import com.bedmaster.module.module_4.repository.PatientStayRepository;
 import com.bedmaster.module.module_7.dto.DischargePlanRequestDTO;
 import com.bedmaster.module.module_7.dto.DischargePlanResponseDTO;
 import com.bedmaster.module.module_7.entity.DischargePlan;
@@ -22,13 +27,16 @@ import java.util.stream.Collectors;
 public class DischargePlanService {
 
     private final DischargePlanRepository repository;
+    private final PatientStayRepository patientStayRepository;
     private final ApplicationEventPublisher eventPublisher;
     private final DischargePlanMapper mapper;
 
     public DischargePlanService(DischargePlanRepository repository,
+                                PatientStayRepository patientStayRepository,
                                 ApplicationEventPublisher eventPublisher,
                                 DischargePlanMapper mapper) {
         this.repository = repository;
+        this.patientStayRepository = patientStayRepository;
         this.eventPublisher = eventPublisher;
         this.mapper = mapper;
     }
@@ -36,6 +44,9 @@ public class DischargePlanService {
 //    @AuditLog(action = "DISCHARGE_PLAN_CREATE")
     @Transactional
     public DischargePlanResponseDTO createPlan(DischargePlanRequestDTO dto) {
+        if (!patientStayRepository.existsById(dto.getStayID())) {
+            throw new ResourceNotFoundException("PatientStay", dto.getStayID());
+        }
         repository.findByStayID(dto.getStayID()).ifPresent(existing -> {
             throw new BusinessRuleViolationException(
                 "A discharge plan already exists for Stay ID: " + dto.getStayID());

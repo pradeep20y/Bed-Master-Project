@@ -1,8 +1,11 @@
-package com.bedmaster.bed_service.controller;
+// Purpose: REST endpoints for reading patient stays, discharging patients, and reporting bed status.
+// Changed: package moved from com.bedmaster.bed_service.controller to com.bedmaster.module.module_4.controller;
+//          DTO and service imports updated to the module_4 namespace.
+package com.bedmaster.module.module_4.controller;
 
-import com.bedmaster.bed_service.dto.response.BedStatusResponse;
-import com.bedmaster.bed_service.dto.response.PatientStayResponse;
-import com.bedmaster.bed_service.service.PatientStayService;
+import com.bedmaster.module.module_4.dto.response.BedStatusResponse;
+import com.bedmaster.module.module_4.dto.response.PatientStayResponse;
+import com.bedmaster.module.module_4.service.PatientStayService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
