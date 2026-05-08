@@ -17,6 +17,9 @@ public class AdmissionRequestController {
     @Autowired
     AdmissionRequestService admissionRequestService;
 
+
+    // Creates a new admission request with patient details (gender, age, speciality, source, priority, isolationFlag).
+    // Server auto-sets requestID, patientID, status (Open), lamaFlag (None), and createdDate. Returns 201 with full AdmissionResponse.
     @PostMapping("/request")
     public ResponseEntity<AdmissionResponse> createAdmissionRequest(
             @RequestBody AdmissionRequest dto) {
@@ -24,18 +27,24 @@ public class AdmissionRequestController {
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
+    // Fetches all admission records matching the given requestID.
+    // Returns 404 if no admission exists for the provided ID.
     @GetMapping("/data/{requestID}")
     public ResponseEntity<List<AdmissionResponse>> getAdmissionData(
             @PathVariable Long requestID) {
         return ResponseEntity.ok(admissionRequestService.getAdmissionData(requestID));
     }
 
+    // Deletes the admission record and all its associated triage notes (cascade delete).
+    // Returns 404 if the requestID does not exist.
     @DeleteMapping("/{requestID}")
     public ResponseEntity<String> deleteAdmission(
             @PathVariable Long requestID) {
         return ResponseEntity.ok(admissionRequestService.deleteAdmission(requestID));
     }
 
+    // Updates only the LAMA (Left Against Medical Advice) flag for a given admission.
+    // Accepted values for flag param: "LAMA" or "None". Returns 404 if admission not found.
     @PatchMapping("/{requestID}/lama")
     public ResponseEntity<String> updateLamaFlag(
             @PathVariable Long requestID,

@@ -17,6 +17,9 @@ public class TriageController {
     @Autowired
     TriageService triageService;
 
+
+    // Creates a triage assessment for an existing admission, capturing vitals and clinical notes.
+    // assessedBy and notes are required. Vitals (temperature, heartRate, oxygenSaturation, bloodPressure) are optional. Returns 201.
     @PostMapping("/notes/{requestId}")
     public ResponseEntity<TriageResponse> createTriageNotes(
             @PathVariable Long requestId,
@@ -25,12 +28,17 @@ public class TriageController {
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
+    // Returns all triage notes recorded against the given requestID.
+    // Returns 404 if the admission does not exist.
     @GetMapping("/notes/{requestID}")
     public ResponseEntity<List<TriageResponse>> getNotes(
             @PathVariable Long requestID) {
         return ResponseEntity.ok(triageService.getNotes(requestID));
     }
 
+
+    // Deletes a single triage note by its triageID (not requestID).
+    // Returns 404 if the triageID does not exist.
     @DeleteMapping("/notes/{triageID}")
     public ResponseEntity<String> deleteNote(
             @PathVariable Long triageID) {
