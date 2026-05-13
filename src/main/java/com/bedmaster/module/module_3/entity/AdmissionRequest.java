@@ -46,6 +46,8 @@ public class AdmissionRequest {
     @Enumerated(EnumType.STRING)
     private Status status;
 
-
-
+//    // Prevents the admission-wait scheduler from re-alerting the same request on every run.
+//    // Set to true once a "waiting too long" notification has been dispatched.
+//    @Column(nullable = false, columnDefinition = "boolean default false")
+//    private boolean waitAlerted = false;
 }

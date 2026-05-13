@@ -22,6 +22,7 @@ public class BedAssignment {
 
     private Long requestId;
     private Long bedId;
+    private Long unitId;
     private String assignedBy;
     private LocalDateTime assignedDate;
 

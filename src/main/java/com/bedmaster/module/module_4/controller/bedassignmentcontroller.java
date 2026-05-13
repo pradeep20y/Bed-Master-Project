@@ -27,7 +27,7 @@ import java.util.List;
 @RequestMapping("/api/bed-assignments")
 @RequiredArgsConstructor
 @Tag(name = "Bed Assignment", description = "APIs for assigning hospital beds to patients and tracking occupancy")
-public class BedAssignmentController {
+ class BedAssignmentController {
 
     private final BedAssignmentService bedAssignmentService;
 

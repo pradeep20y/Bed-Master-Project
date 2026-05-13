@@ -6,8 +6,10 @@
 //          BadRequestException already came from common.exceptions and is left as-is.
 package com.bedmaster.module.module_4.service;
 
+import com.bedmaster.module.common.events.TransferOrderEvent;
 import com.bedmaster.module.common.exceptions.BadRequestException;
 import com.bedmaster.module.common.exceptions.ResourceNotFoundException;
+import com.bedmaster.module.module_1.entity.UserRole;
 import com.bedmaster.module.module_4.dto.request.TransferOrderRequest;
 import com.bedmaster.module.module_4.dto.response.TransferOrderResponse;
 import com.bedmaster.module.module_4.entity.TransferOrder;
@@ -15,6 +17,7 @@ import com.bedmaster.module.module_4.enums.TransferStatus;
 import com.bedmaster.module.module_4.repository.TransferOrderRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -27,6 +30,7 @@ import java.util.List;
 public class TransferOrderService {
 
     private final TransferOrderRepository transferOrderRepository;
+    private final ApplicationEventPublisher eventPublisher;
 
     @Transactional
     public TransferOrderResponse createTransferOrder(TransferOrderRequest request) {
@@ -48,6 +52,17 @@ public class TransferOrderService {
 
         TransferOrderResponse response = toResponse(transferOrderRepository.save(transfer));
         log.debug("Transfer order created with id {}", response.getTransferId());
+
+        eventPublisher.publishEvent(new TransferOrderEvent(
+            this,
+            response.getTransferId(),
+            response.getStayId(),
+            response.getFromUnitId(),
+            response.getToUnitId(),
+            TransferOrderEvent.EventType.REQUESTED,
+            List.of(UserRole.ROLE_CHARGE_NURSE, UserRole.ROLE_BED_MANAGER)
+        ));
+
         return response;
     }
 
@@ -75,7 +90,19 @@ public class TransferOrderService {
         }
         transfer.setStatus(TransferStatus.APPROVED);
         log.info("Transfer order {} approved", id);
-        return toResponse(transferOrderRepository.save(transfer));
+        TransferOrderResponse response = toResponse(transferOrderRepository.save(transfer));
+
+        eventPublisher.publishEvent(new TransferOrderEvent(
+            this,
+            response.getTransferId(),
+            response.getStayId(),
+            response.getFromUnitId(),
+            response.getToUnitId(),
+            TransferOrderEvent.EventType.APPROVED,
+            List.of(UserRole.ROLE_CHARGE_NURSE, UserRole.ROLE_BED_MANAGER)
+        ));
+
+        return response;
     }
 
     @Transactional

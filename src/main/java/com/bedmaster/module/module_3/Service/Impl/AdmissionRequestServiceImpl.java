@@ -1,5 +1,7 @@
 package com.bedmaster.module.module_3.Service.Impl;
 
+import com.bedmaster.module.common.events.IsolationAlertEvent;
+import com.bedmaster.module.module_1.entity.UserRole;
 import com.bedmaster.module.module_3.DTO.AdmissionRequest;
 import com.bedmaster.module.module_3.DTO.AdmissionResponse;
 import com.bedmaster.module.module_3.Enum.*;
@@ -11,6 +13,7 @@ import com.bedmaster.module.module_3.Service.AdmissionRequestService;
 import jakarta.annotation.PostConstruct;
 import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -24,6 +27,9 @@ public class AdmissionRequestServiceImpl implements AdmissionRequestService {
 
     @Autowired
     TriageRepo triageRepo;
+
+    @Autowired
+    ApplicationEventPublisher eventPublisher;
 
     private long requestCounter;
     private long patientCounter;
@@ -61,6 +67,16 @@ public class AdmissionRequestServiceImpl implements AdmissionRequestService {
         entity.setRequestID(requestCounter++);
 
         admissionRequestRepo.save(entity);
+
+        if (entity.getIsolationFlag() != null && entity.getIsolationFlag() != IsolationFlag.None) {
+            eventPublisher.publishEvent(new IsolationAlertEvent(
+                this,
+                entity.getRequestID(),
+                entity.getPatientID(),
+                entity.getIsolationFlag().name(),
+                List.of(UserRole.ROLE_BED_MANAGER, UserRole.ROLE_CHARGE_NURSE)
+            ));
+        }
 
         return toDTO(entity);
     }

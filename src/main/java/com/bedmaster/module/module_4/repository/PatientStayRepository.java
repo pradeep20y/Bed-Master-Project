@@ -5,8 +5,11 @@
 package com.bedmaster.module.module_4.repository;
 
 import com.bedmaster.module.module_4.entity.PatientStay;
+import com.bedmaster.module.module_4.enums.StayStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
 
+import java.util.Optional;
+
 public interface PatientStayRepository extends JpaRepository<PatientStay, Long> {
-    PatientStay findByCurrentBedID(Long bedId);
+    Optional<PatientStay> findFirstByCurrentBedIDAndStatusOrderByAdmissionDateDesc(Long bedId, StayStatus status);
 }

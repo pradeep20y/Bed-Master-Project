@@ -76,8 +76,10 @@ public class PatientStayService {
 
     public BedStatusResponse getBedStatus(Long bedId) {
         log.debug("Checking status for bed {}", bedId);
-        PatientStay stay = patientStayRepository.findByCurrentBedID(bedId);
-        if (stay == null || stay.getStatus() == StayStatus.DISCHARGED) {
+        PatientStay stay = patientStayRepository
+                .findFirstByCurrentBedIDAndStatusOrderByAdmissionDateDesc(bedId, StayStatus.ADMITTED)
+                .orElse(null);
+        if (stay == null) {
             log.debug("Bed {} is AVAILABLE", bedId);
             return BedStatusResponse.builder()
                     .bedId(bedId)

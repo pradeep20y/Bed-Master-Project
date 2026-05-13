@@ -49,6 +49,7 @@ public class BedAssignmentService {
         BedAssignment assignment = BedAssignment.builder()
                 .requestId(request.getRequestId())
                 .bedId(request.getBedId())
+                .unitId(request.getUnitId())
                 .assignedBy(request.getAssignedBy())
                 .status(request.getStatus())
                 .assignedDate(LocalDateTime.now())
@@ -88,7 +89,7 @@ public class BedAssignmentService {
         log.debug("Fetching all bed assignments");
         return bedAssignmentRepository.findAll()
                 .stream()
-                .map(a -> toResponse(a, null))
+                .map(a -> toResponse(a, a.getUnitId()))
                 .toList();
     }
 
@@ -99,7 +100,7 @@ public class BedAssignmentService {
                     log.warn("Bed assignment not found with id {}", id);
                     return new ResourceNotFoundException("Bed assignment not found with id: " + id);
                 });
-        return toResponse(assignment, null);
+        return toResponse(assignment, assignment.getUnitId());
     }
 
     private BedAssignmentResponse toResponse(BedAssignment a, Long unitId) {

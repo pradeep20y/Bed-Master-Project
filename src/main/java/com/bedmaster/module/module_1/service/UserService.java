@@ -51,7 +51,7 @@ public class UserService {
 
     // --- CREATE / AUTH (POST) ---
 
-    @AuditLog(action = "SIGN_IN")
+//    @AuditLog(action = "SIGN_IN")
     public LoginResponse authenticate(UserRequest loginRequest) {
         Authentication authentication = authenticationManager
                 .authenticate(new UsernamePasswordAuthenticationToken(loginRequest.getEmail(),
@@ -70,7 +70,7 @@ public class UserService {
 
         return new LoginResponse(jwtToken, user.getId(), userDetails.getUsername(), roles);
     }
-    @AuditLog(action = "REGISTER")
+//    @AuditLog(action = "REGISTER")
     public UserResponse signup(UserRequest userRequest) {
         User user = new User(
                 userRequest.getName(),
@@ -135,7 +135,7 @@ public class UserService {
     }
 
     // --- DELETE ---
-    @AuditLog(action = "DELETE_USER")
+//    @AuditLog(action = "DELETE_USER")
     public String deleteUsers(Long id) {
         if (userRepo.existsById(id)) {
             userRepo.deleteById(id);

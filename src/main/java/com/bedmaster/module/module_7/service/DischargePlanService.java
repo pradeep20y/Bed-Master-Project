@@ -5,6 +5,7 @@
 package com.bedmaster.module.module_7.service;
 
 import com.bedmaster.module.common.events.DischargeCompletedEvent;
+import com.bedmaster.module.common.events.DischargeReadyEvent;
 import com.bedmaster.module.common.exceptions.BusinessRuleViolationException;
 import com.bedmaster.module.common.exceptions.ResourceNotFoundException;
 import com.bedmaster.module.module_1.annotation.AuditLog;
@@ -85,6 +86,16 @@ public class DischargePlanService {
         plan.setStatus(dto.getStatus());
 
         DischargePlan saved = repository.save(plan);
+
+        if (DischargeStatus.READY == saved.getStatus()) {
+            eventPublisher.publishEvent(new DischargeReadyEvent(
+                this,
+                saved.getDischargeID(),
+                saved.getStayID(),
+                dto.getUnitId(),
+                List.of(UserRole.ROLE_CHARGE_NURSE, UserRole.ROLE_BED_MANAGER)
+            ));
+        }
 
         if (DischargeStatus.COMPLETED == saved.getStatus()) {
             eventPublisher.publishEvent(new DischargeCompletedEvent(
