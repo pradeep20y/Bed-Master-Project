@@ -1,6 +1,7 @@
 package com.bedmaster.module.module_3.Service.Impl;
 
 import com.bedmaster.module.common.events.IsolationAlertEvent;
+import com.bedmaster.module.module_1.annotation.AuditLog;
 import com.bedmaster.module.module_1.entity.UserRole;
 import com.bedmaster.module.module_3.DTO.AdmissionRequest;
 import com.bedmaster.module.module_3.DTO.AdmissionResponse;
@@ -41,6 +42,7 @@ public class AdmissionRequestServiceImpl implements AdmissionRequestService {
     }
 
     @Override
+    @AuditLog(action = "CREATE_ADMISSION")
     public AdmissionResponse createAdmissionRequest(AdmissionRequest dto) {
 
         // Use fully qualified entity name to avoid ambiguity with the DTO class name
@@ -91,6 +93,7 @@ public class AdmissionRequestServiceImpl implements AdmissionRequestService {
     }
 
     @Override
+    @AuditLog(action = "DELETE_ADMISSION")
     @Transactional
     public String deleteAdmission(Long requestID) {
         com.bedmaster.module.module_3.entity.AdmissionRequest entity =
@@ -103,6 +106,7 @@ public class AdmissionRequestServiceImpl implements AdmissionRequestService {
     }
 
     @Override
+    @AuditLog(action = "UPDATE_LAMA_FLAG")
     public String updateLamaFlag(Long requestID, String lamaFlag) {
         if (!lamaFlag.equals("LAMA") && !lamaFlag.equals("None"))
             throw new ValidationException(

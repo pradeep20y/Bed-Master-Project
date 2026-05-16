@@ -8,6 +8,7 @@ package com.bedmaster.module.module_4.service;
 
 import com.bedmaster.module.common.events.TransferOrderEvent;
 import com.bedmaster.module.common.exceptions.BadRequestException;
+import com.bedmaster.module.module_1.annotation.AuditLog;
 import com.bedmaster.module.common.exceptions.ResourceNotFoundException;
 import com.bedmaster.module.module_1.entity.UserRole;
 import com.bedmaster.module.module_4.dto.request.TransferOrderRequest;
@@ -32,6 +33,7 @@ public class TransferOrderService {
     private final TransferOrderRepository transferOrderRepository;
     private final ApplicationEventPublisher eventPublisher;
 
+    @AuditLog(action = "CREATE_TRANSFER")
     @Transactional
     public TransferOrderResponse createTransferOrder(TransferOrderRequest request) {
         log.info("Creating transfer order for stay {} from bed {} to bed {}",
@@ -79,6 +81,7 @@ public class TransferOrderService {
         return toResponse(findById(id));
     }
 
+    @AuditLog(action = "APPROVE_TRANSFER")
     @Transactional
     public TransferOrderResponse approveTransfer(Long id) {
         log.info("Approving transfer order {}", id);
@@ -105,6 +108,7 @@ public class TransferOrderService {
         return response;
     }
 
+    @AuditLog(action = "COMPLETE_TRANSFER")
     @Transactional
     public TransferOrderResponse completeTransfer(Long id) {
         log.info("Completing transfer order {}", id);
@@ -120,6 +124,7 @@ public class TransferOrderService {
         return toResponse(transferOrderRepository.save(transfer));
     }
 
+    @AuditLog(action = "CANCEL_TRANSFER")
     @Transactional
     public TransferOrderResponse cancelTransfer(Long id) {
         log.info("Cancelling transfer order {}", id);

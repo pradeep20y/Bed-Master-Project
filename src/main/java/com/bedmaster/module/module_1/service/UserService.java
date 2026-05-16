@@ -70,7 +70,7 @@ public class UserService {
 
         return new LoginResponse(jwtToken, user.getId(), userDetails.getUsername(), roles);
     }
-//    @AuditLog(action = "REGISTER")
+    @AuditLog(action = "REGISTER")
     public UserResponse signup(UserRequest userRequest) {
         User user = new User(
                 userRequest.getName(),
@@ -104,7 +104,7 @@ public class UserService {
     }
 
     // --- UPDATE (PUT / PATCH) ---
-    // @AuditStateChange(action = "STATE_UPDATE") — disabled: @Around aspect assumes first arg is String (email); first arg here is Long → ClassCastException
+    @AuditLog(action = "UPDATE_USER")
     public UserResponse updateUsers(Long id, UserRequest userRequest) {
         User existingUser = userRepo.findById(id)
                 .orElseThrow(() -> new RuntimeException("User not found with id " + id));
@@ -123,7 +123,7 @@ public class UserService {
     }
 
     @Transactional
-    // @AuditStateChange(action = "STATE_UPDATE") — disabled along with @Around aspect (see UniversalAuditAspect)
+    @AuditLog(action = "PATCH_USER_ROLE")
     public UserResponse applyAdminPatch(String email, UserAdminPatchRequest patchRequest) throws JsonMappingException {
         User existingUser = userRepo.findByEmail(email)
                 .orElseThrow(() -> new RuntimeException("User not found with email: " + email));
@@ -135,7 +135,7 @@ public class UserService {
     }
 
     // --- DELETE ---
-//    @AuditLog(action = "DELETE_USER")
+    @AuditLog(action = "DELETE_USER")
     public String deleteUsers(Long id) {
         if (userRepo.existsById(id)) {
             userRepo.deleteById(id);

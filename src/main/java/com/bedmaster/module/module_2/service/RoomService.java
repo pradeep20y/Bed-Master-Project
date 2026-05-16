@@ -1,5 +1,6 @@
 package com.bedmaster.module.module_2.service;
 
+import com.bedmaster.module.module_1.annotation.AuditLog;
 import com.bedmaster.module.module_2.dto.RoomRequestDTO;
 import com.bedmaster.module.module_2.dto.RoomResponseDTO;
 import com.bedmaster.module.module_2.entity.Room;
@@ -43,6 +44,7 @@ public class RoomService {
     }
 
     // ✅ PATCH – Update Room Status
+    @AuditLog(action = "UPDATE_ROOM_STATUS")
     public RoomResponseDTO updateRoomStatus(Long roomId, String status) {
 
         Room room = roomRepository.findById(roomId)
@@ -77,6 +79,7 @@ public class RoomService {
 
 
     // ✅ POST – Create Room
+    @AuditLog(action = "CREATE_ROOM")
     public RoomResponseDTO createRoom(RoomRequestDTO dto) {
 
         Unit unit = unitRepository.findById(dto.getUnitID())

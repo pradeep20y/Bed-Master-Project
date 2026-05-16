@@ -1,5 +1,6 @@
 package com.bedmaster.module.module_2.service;
 
+import com.bedmaster.module.module_1.annotation.AuditLog;
 import com.bedmaster.module.module_2.dto.BedReadinessResponseDTO;
 import com.bedmaster.module.module_2.dto.BedRequestDTO;
 import com.bedmaster.module.module_2.dto.BedResponseDTO;
@@ -70,6 +71,7 @@ public class BedService {
                 .collect(Collectors.toList());
     }
 
+    @AuditLog(action = "UPDATE_BED_STATUS")
     public BedResponseDTO updateBedStatus(Long bedId, String status) {
 
         Bed bed = bedRepository.findById(bedId)
@@ -128,6 +130,7 @@ public class BedService {
         return new BedReadinessResponseDTO(true, null);
     }
 
+    @AuditLog(action = "CREATE_BED")
     public BedResponseDTO createBed(BedRequestDTO dto) {
 
         Room room = roomRepository.findById(dto.getRoomID())

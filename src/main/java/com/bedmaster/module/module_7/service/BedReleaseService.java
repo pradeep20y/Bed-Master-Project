@@ -48,7 +48,7 @@ public class BedReleaseService {
         this.mapper = mapper;
     }
 
-//    @AuditLog(action = "BED_RELEASE_CREATE")
+    @AuditLog(action = "BED_RELEASE_CREATE")
     @Transactional
     public BedReleaseResponseDTO createRelease(BedReleaseRequestDTO dto) {
         if (!patientStayRepository.existsById(dto.getStayID())) {
@@ -102,7 +102,7 @@ public class BedReleaseService {
         return mapper.toResponseDTO(release);
     }
 
-//    @AuditLog(action = "BED_RELEASE_DELETE")
+    @AuditLog(action = "BED_RELEASE_DELETE")
     @Transactional
     public void delete(Long id) {
         if (!bedReleaseRepository.existsById(id)) {

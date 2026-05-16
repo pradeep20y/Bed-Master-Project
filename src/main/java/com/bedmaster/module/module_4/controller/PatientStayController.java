@@ -12,6 +12,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -25,12 +26,14 @@ public class PatientStayController {
 
     private final PatientStayService patientStayService;
 
+    @PreAuthorize("hasAnyRole('ADMIN','BED_MANAGER','CHARGE_NURSE','ADMISSIONS')")
     @GetMapping
     @Operation(summary = "Get all patient stays", description = "Returns all patient stay records")
     public ResponseEntity<List<PatientStayResponse>> getAllPatientStays() {
         return ResponseEntity.ok(patientStayService.getAllPatientStays());
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN','BED_MANAGER','CHARGE_NURSE','ADMISSIONS')")
     @GetMapping("/{stayId}")
     @Operation(summary = "Get patient stay by ID")
     public ResponseEntity<PatientStayResponse> getPatientStay(
@@ -38,6 +41,7 @@ public class PatientStayController {
         return ResponseEntity.ok(patientStayService.getPatientStay(stayId));
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN','CHARGE_NURSE','BED_MANAGER')")
     @PutMapping("/{stayId}/discharge")
     @Operation(
             summary = "Discharge a patient",
@@ -49,6 +53,7 @@ public class PatientStayController {
         return ResponseEntity.ok(patientStayService.dischargePatient(stayId));
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN','BED_MANAGER','CHARGE_NURSE','ADMISSIONS')")
     @GetMapping("/bed/{bedId}/status")
     @Operation(
             summary = "Get bed status",

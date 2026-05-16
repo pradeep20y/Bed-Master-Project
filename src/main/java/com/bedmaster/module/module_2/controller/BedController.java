@@ -10,6 +10,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -28,6 +29,7 @@ public class BedController {
         this.bedService = bedService;
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN','BED_MANAGER')")
     @Operation(
             summary = "Update bed status",
             description = "Updates the status of a bed (AVAILABLE / OCCUPIED / OOS / CLEANING)"
@@ -41,6 +43,7 @@ public class BedController {
         return bedService.updateBedStatus(bedId, request.getStatus());
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN','BED_MANAGER','CHARGE_NURSE','OPERATIONS','ADMISSIONS')")
     @Operation(
             summary = "Get beds by room",
             description = "Returns all beds under a given room"
@@ -53,6 +56,7 @@ public class BedController {
         return bedService.getBedsByRoom(roomId);
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN','BED_MANAGER','CHARGE_NURSE')")
     @Operation(
             summary = "Get available beds for routing",
             description = "Returns all AVAILABLE beds with room policy and unit type for the routing engine"
@@ -62,6 +66,7 @@ public class BedController {
         return bedService.getAvailableBedsForRouting();
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN','BED_MANAGER','CHARGE_NURSE')")
     @Operation(
             summary = "Check bed readiness",
             description = "Returns whether a bed is ready for patient assignment"
@@ -74,6 +79,7 @@ public class BedController {
         return bedService.checkBedReadiness(bedId);
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @Operation(
             summary = "Create a new bed",
             description = "Creates a bed under a room with bed type and status"

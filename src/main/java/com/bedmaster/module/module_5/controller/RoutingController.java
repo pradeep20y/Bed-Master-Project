@@ -11,6 +11,7 @@ import com.bedmaster.module.module_5.enums.UnitType;
 import com.bedmaster.module.module_5.service.RoutingService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -26,6 +27,7 @@ public class RoutingController {
      * Returns all active routing rules as BedMatchResponse summaries.
      * Does NOT expose the RoutingRule entity directly.
      */
+    @PreAuthorize("hasAnyRole('ADMIN','BED_MANAGER','CHARGE_NURSE')")
     @GetMapping("/rules")
     public ResponseEntity<List<BedMatchResponse>> getActiveRules() {
         List<BedMatchResponse> summaries = routingService.getAllActiveRules()
@@ -45,6 +47,7 @@ public class RoutingController {
      * Validates a single bed against all active routing rules for a given patient profile.
      * GET /api/v1/routing/check-safety?bedId=1&isolation=AIRBORNE&...
      */
+    @PreAuthorize("hasAnyRole('ADMIN','BED_MANAGER','CHARGE_NURSE')")
     @GetMapping("/check-safety")
     public ResponseEntity<BedMatchResponse> checkSafety(
             @RequestParam Long bedId,
@@ -70,6 +73,7 @@ public class RoutingController {
      * Evaluates a list of candidate beds against all active routing rules for a patient.
      * Returns matched beds, rejected beds, and ward groupings.
      */
+    @PreAuthorize("hasAnyRole('ADMIN','BED_MANAGER','CHARGE_NURSE')")
     @PostMapping("/find-safe-beds")
     public ResponseEntity<FindSafeBedsResponse> findSafeBeds(
             @RequestBody RoutingRequest request) {

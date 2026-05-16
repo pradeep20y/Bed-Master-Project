@@ -8,6 +8,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -26,6 +27,7 @@ public class UnitController {
         this.unitService = unitService;
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN','BED_MANAGER')")
     @Operation(
             summary = "Update unit status",
             description = "Updates the status of a unit (ACTIVE / INACTIVE / MAINTENANCE)"
@@ -39,6 +41,7 @@ public class UnitController {
         return unitService.updateUnitStatus(unitId, request.getStatus());
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN','BED_MANAGER','CHARGE_NURSE','OPERATIONS')")
     @Operation(
             summary = "Get units by facility",
             description = "Returns all units under a given facility"
@@ -51,6 +54,7 @@ public class UnitController {
         return unitService.getUnitsByFacility(facilityId);
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @Operation(
             summary = "Create a new unit",
             description = "Creates a unit under a facility with specialty, capacity, and status"

@@ -14,6 +14,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -27,6 +28,7 @@ public class TransferOrderController {
 
     private final TransferOrderService transferOrderService;
 
+    @PreAuthorize("hasAnyRole('ADMIN','BED_MANAGER','CHARGE_NURSE')")
     @PostMapping
     @Operation(
             summary = "Create a transfer order",
@@ -37,12 +39,14 @@ public class TransferOrderController {
         return ResponseEntity.status(HttpStatus.CREATED).body(transferOrderService.createTransferOrder(request));
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN','BED_MANAGER','CHARGE_NURSE','OPERATIONS')")
     @GetMapping
     @Operation(summary = "Get all transfer orders")
     public ResponseEntity<List<TransferOrderResponse>> getAllTransfers() {
         return ResponseEntity.ok(transferOrderService.getAllTransfers());
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN','BED_MANAGER','CHARGE_NURSE','OPERATIONS')")
     @GetMapping("/{id}")
     @Operation(summary = "Get transfer order by ID")
     public ResponseEntity<TransferOrderResponse> getTransferById(
@@ -50,6 +54,7 @@ public class TransferOrderController {
         return ResponseEntity.ok(transferOrderService.getTransferById(id));
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN','BED_MANAGER')")
     @PutMapping("/{id}/approve")
     @Operation(
             summary = "Approve a transfer order",
@@ -60,6 +65,7 @@ public class TransferOrderController {
         return ResponseEntity.ok(transferOrderService.approveTransfer(id));
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN','BED_MANAGER')")
     @PutMapping("/{id}/complete")
     @Operation(
             summary = "Complete a transfer order",
@@ -70,6 +76,7 @@ public class TransferOrderController {
         return ResponseEntity.ok(transferOrderService.completeTransfer(id));
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN','BED_MANAGER','CHARGE_NURSE')")
     @PutMapping("/{id}/cancel")
     @Operation(
             summary = "Cancel a transfer order",

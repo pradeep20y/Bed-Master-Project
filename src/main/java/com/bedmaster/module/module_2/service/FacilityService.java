@@ -1,5 +1,6 @@
 package com.bedmaster.module.module_2.service;
 
+import com.bedmaster.module.module_1.annotation.AuditLog;
 import com.bedmaster.module.module_2.dto.FacilityRequestDTO;
 import com.bedmaster.module.module_2.dto.FacilityResponseDTO;
 import com.bedmaster.module.module_2.entity.Facility;
@@ -27,6 +28,7 @@ public class FacilityService {
                 .collect(Collectors.toList());
     }
 
+    @AuditLog(action = "CREATE_FACILITY")
     public FacilityResponseDTO saveFacility(FacilityRequestDTO dto) {
 
         Facility facility = new Facility();

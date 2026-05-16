@@ -6,6 +6,7 @@ import com.bedmaster.module.module_3.Service.AdmissionRequestService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -20,6 +21,7 @@ public class AdmissionRequestController {
 
     // Creates a new admission request with patient details (gender, age, speciality, source, priority, isolationFlag).
     // Server auto-sets requestID, patientID, status (Open), lamaFlag (None), and createdDate. Returns 201 with full AdmissionResponse.
+    @PreAuthorize("hasAnyRole('ADMIN','ADMISSIONS','CHARGE_NURSE')")
     @PostMapping("/request")
     public ResponseEntity<AdmissionResponse> createAdmissionRequest(
             @RequestBody AdmissionRequest dto) {
@@ -29,6 +31,7 @@ public class AdmissionRequestController {
 
     // Fetches all admission records matching the given requestID.
     // Returns 404 if no admission exists for the provided ID.
+    @PreAuthorize("hasAnyRole('ADMIN','ADMISSIONS','BED_MANAGER','CHARGE_NURSE')")
     @GetMapping("/data/{requestID}")
     public ResponseEntity<List<AdmissionResponse>> getAdmissionData(
             @PathVariable Long requestID) {
@@ -37,6 +40,7 @@ public class AdmissionRequestController {
 
     // Deletes the admission record and all its associated triage notes (cascade delete).
     // Returns 404 if the requestID does not exist.
+    @PreAuthorize("hasAnyRole('ADMIN','ADMISSIONS')")
     @DeleteMapping("/{requestID}")
     public ResponseEntity<String> deleteAdmission(
             @PathVariable Long requestID) {
@@ -45,6 +49,7 @@ public class AdmissionRequestController {
 
     // Updates only the LAMA (Left Against Medical Advice) flag for a given admission.
     // Accepted values for flag param: "LAMA" or "None". Returns 404 if admission not found.
+    @PreAuthorize("hasAnyRole('ADMIN','ADMISSIONS','CHARGE_NURSE')")
     @PatchMapping("/{requestID}/lama")
     public ResponseEntity<String> updateLamaFlag(
             @PathVariable Long requestID,

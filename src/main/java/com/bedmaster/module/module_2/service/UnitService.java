@@ -1,6 +1,7 @@
 package com.bedmaster.module.module_2.service;
 
 
+import com.bedmaster.module.module_1.annotation.AuditLog;
 import com.bedmaster.module.module_2.entity.Facility;
 import com.bedmaster.module.module_2.enums.FacilityStatus;
 import com.bedmaster.module.module_2.dto.UnitRequestDTO;
@@ -40,6 +41,7 @@ public class UnitService {
                 .collect(Collectors.toList());
     }
 
+    @AuditLog(action = "UPDATE_UNIT_STATUS")
     public UnitResponseDTO updateUnitStatus(Long unitId, String status) {
 
         Unit unit = unitRepository.findById(unitId)
@@ -63,6 +65,7 @@ public class UnitService {
         return convertToDto(savedUnit);
     }
 
+    @AuditLog(action = "CREATE_UNIT")
     public UnitResponseDTO createUnit(UnitRequestDTO dto) {
 
         Facility facility = facilityRepository.findById(dto.getFacilityID())

@@ -1,5 +1,6 @@
 package com.bedmaster.module.module_1.service;
 
+import com.bedmaster.module.module_1.annotation.AuditLog;
 import com.bedmaster.module.module_1.dto.UserUnitRequest;
 import com.bedmaster.module.module_1.dto.UserUnitResponse;
 import com.bedmaster.module.module_1.entity.User;
@@ -23,6 +24,7 @@ public class UserUnitService {
         this.userRepo = userRepo;
     }
 
+    @AuditLog(action = "ASSIGN_USER_TO_UNIT")
     @Transactional
     public UserUnitResponse assignUserToUnit(Long userId, UserUnitRequest request) {
         User user = userRepo.findById(userId)
@@ -40,6 +42,7 @@ public class UserUnitService {
         return toResponse(userUnitRepository.save(userUnit));
     }
 
+    @AuditLog(action = "REMOVE_USER_FROM_UNIT")
     @Transactional
     public void removeUserFromUnit(Long userId, Long unitId) {
         if (!userUnitRepository.existsByUser_IdAndUnitId(userId, unitId)) {

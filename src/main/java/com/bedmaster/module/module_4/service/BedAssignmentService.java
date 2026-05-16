@@ -14,6 +14,7 @@ package com.bedmaster.module.module_4.service;
 
 import com.bedmaster.module.common.events.BedAssignmentConfirmedEvent;
 import com.bedmaster.module.common.exceptions.ResourceNotFoundException;
+import com.bedmaster.module.module_1.annotation.AuditLog;
 import com.bedmaster.module.module_1.entity.UserRole;
 import com.bedmaster.module.module_4.dto.request.BedAssignmentRequest;
 import com.bedmaster.module.module_4.dto.response.BedAssignmentResponse;
@@ -41,6 +42,7 @@ public class BedAssignmentService {
     private final PatientStayRepository patientStayRepository;
     private final ApplicationEventPublisher eventPublisher;
 
+    @AuditLog(action = "ASSIGN_BED")
     @Transactional
     public BedAssignmentResponse assignBed(BedAssignmentRequest request) {
         log.info("Assigning bed {} (unit {}) to patient/request {}",

@@ -1,6 +1,7 @@
 package com.bedmaster.module.module_6.service;
 
 import com.bedmaster.module.common.events.BedOOSEvent;
+import com.bedmaster.module.module_1.annotation.AuditLog;
 import com.bedmaster.module.module_1.entity.UserRole;
 import com.bedmaster.module.module_2.entity.Bed;
 import com.bedmaster.module.module_2.entity.Room;
@@ -34,6 +35,7 @@ public class BedOOSService {
     private final ApplicationEventPublisher eventPublisher;
     private final Clock clock = Clock.systemUTC();
 
+    @AuditLog(action = "CREATE_BED_OOS")
     public BedOOSResponseDTO createBedOOS(CreateBedOOSDTO dto) {
         Bed bed = bedRepo.findById(dto.bedID())
                 .orElseThrow(() -> new NotFoundException("Bed not found: " + dto.bedID()));
@@ -75,6 +77,7 @@ public class BedOOSService {
         return toDto(saved);
     }
 
+    @AuditLog(action = "RELEASE_BED_OOS")
     public BedOOSResponseDTO releaseBedOOS(Long oosID, ReleaseBedOOSDTO dto) {
         BedOOS oos = oosRepo.findById(oosID)
                 .orElseThrow(() -> new NotFoundException("OOS record not found: " + oosID));

@@ -13,6 +13,7 @@ package com.bedmaster.module.module_4.service;
 
 import com.bedmaster.module.common.events.PatientDischargedEvent;
 import com.bedmaster.module.common.exceptions.BadRequestException;
+import com.bedmaster.module.module_1.annotation.AuditLog;
 import com.bedmaster.module.common.exceptions.ResourceNotFoundException;
 import com.bedmaster.module.module_4.dto.response.BedStatusResponse;
 import com.bedmaster.module.module_4.dto.response.PatientStayResponse;
@@ -48,6 +49,7 @@ public class PatientStayService {
         return toResponse(findById(stayId));
     }
 
+    @AuditLog(action = "DISCHARGE_PATIENT")
     @Transactional
     public PatientStayResponse dischargePatient(Long stayId) {
         log.info("Discharging patient with stay id {}", stayId);

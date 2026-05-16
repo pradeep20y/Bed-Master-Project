@@ -1,5 +1,6 @@
 package com.bedmaster.module.module_3.Service.Impl;
 
+import com.bedmaster.module.module_1.annotation.AuditLog;
 import com.bedmaster.module.module_3.DTO.TriageNotesRequest;
 import com.bedmaster.module.module_3.DTO.TriageResponse;
 import com.bedmaster.module.module_3.Exceptions.ResourceNotFoundException;
@@ -34,6 +35,7 @@ public class TriageServiceImpl implements TriageService {
     }
 
     @Override
+    @AuditLog(action = "CREATE_TRIAGE_NOTE")
     public TriageResponse createTriageNotes(Long requestId, TriageNotesRequest dto) {
 
         if (dto.getNotes() == null || dto.getNotes().isBlank())
@@ -74,6 +76,7 @@ public class TriageServiceImpl implements TriageService {
     }
 
     @Override
+    @AuditLog(action = "DELETE_TRIAGE_NOTE")
     @Transactional
     public String deleteNote(Long triageID) {
         if (!triageRepo.existsById(triageID))

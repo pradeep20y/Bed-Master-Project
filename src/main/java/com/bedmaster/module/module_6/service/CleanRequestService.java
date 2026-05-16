@@ -1,6 +1,7 @@
 package com.bedmaster.module.module_6.service;
 
 import com.bedmaster.module.common.events.CleanCompletedEvent;
+import com.bedmaster.module.module_1.annotation.AuditLog;
 import com.bedmaster.module.module_1.entity.UserRole;
 import com.bedmaster.module.module_2.entity.Bed;
 import com.bedmaster.module.module_2.entity.Room;
@@ -30,6 +31,7 @@ public class CleanRequestService {
     private final ApplicationEventPublisher eventPublisher;
     private final Clock clock = Clock.systemUTC();
 
+    @AuditLog(action = "CREATE_CLEAN_REQUEST")
     public CleanRequestResponseDTO createCleanRequest(CreateCleanRequestDTO dto) {
         Bed bed = bedRepo.findById(dto.bedID()).orElseThrow(() -> new NotFoundException("Bed not found"));
 
@@ -46,6 +48,7 @@ public class CleanRequestService {
         return toDto(cleanRepo.save(cr));
     }
 
+    @AuditLog(action = "START_CLEAN")
     public CleanRequestResponseDTO startClean(Long cleanID, StartCleanDTO dto) {
         CleanRequest cr = cleanRepo.findById(cleanID)
                 .orElseThrow(() -> new NotFoundException("Clean request not found"));
@@ -57,6 +60,7 @@ public class CleanRequestService {
         return toDto(cleanRepo.save(cr));
     }
 
+    @AuditLog(action = "COMPLETE_CLEAN")
     public CleanRequestResponseDTO completeClean(Long cleanID, CompleteCleanDTO dto) {
         CleanRequest cr = cleanRepo.findById(cleanID)
                 .orElseThrow(() -> new NotFoundException("Clean request not found"));
