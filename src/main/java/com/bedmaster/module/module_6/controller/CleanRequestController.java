@@ -8,13 +8,21 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/api/clean-requests")
 @RequiredArgsConstructor
 public class CleanRequestController {
     private final CleanRequestService cleanRequestService;
 
-    @PreAuthorize("hasAnyRole('ADMIN','EVS','BED_MANAGER')")
+    @PreAuthorize("hasAnyRole('ADMIN','EVS','BED_MANAGER','CHARGE_NURSE','OPERATIONS')")
+    @GetMapping
+    public ResponseEntity<List<CleanRequestResponseDTO>> getAll() {
+        return ResponseEntity.ok(cleanRequestService.getAllCleanRequests());
+    }
+
+    @PreAuthorize("hasAnyRole('ADMIN','EVS','BED_MANAGER','CHARGE_NURSE')")
     @PostMapping
     public ResponseEntity<CleanRequestResponseDTO> create(@Valid @RequestBody CreateCleanRequestDTO dto) {
         return ResponseEntity.status(HttpStatus.CREATED)

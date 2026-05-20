@@ -10,11 +10,19 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/api/bed-oos")
 @RequiredArgsConstructor
 public class BedOOSController {
     private final BedOOSService bedOOSService;
+
+    @PreAuthorize("hasAnyRole('ADMIN','BED_MANAGER','EVS','CHARGE_NURSE','OPERATIONS')")
+    @GetMapping
+    public ResponseEntity<List<BedOOSResponseDTO>> getAllActive() {
+        return ResponseEntity.ok(bedOOSService.getAllActiveOOS());
+    }
 
     @PreAuthorize("hasAnyRole('ADMIN','BED_MANAGER')")
     @PostMapping

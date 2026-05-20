@@ -84,6 +84,13 @@ public class AdmissionRequestServiceImpl implements AdmissionRequestService {
     }
 
     @Override
+    public List<AdmissionResponse> getAllAdmissions() {
+        return admissionRequestRepo.findAll().stream()
+                .map(this::toDTO)
+                .toList();
+    }
+
+    @Override
     public List<AdmissionResponse> getAdmissionData(Long requestID) {
         com.bedmaster.module.module_3.entity.AdmissionRequest d =
                 admissionRequestRepo.findById(requestID)
@@ -120,6 +127,18 @@ public class AdmissionRequestServiceImpl implements AdmissionRequestService {
         entity.setLamaFlag(lamaFlag);
         admissionRequestRepo.save(entity);
         return "LAMA flag updated to: " + lamaFlag;
+    }
+
+    @Override
+    @AuditLog(action = "UPDATE_ADMISSION_STATUS")
+    public AdmissionResponse updateStatus(Long requestID, String status) {
+        com.bedmaster.module.module_3.entity.AdmissionRequest entity =
+                admissionRequestRepo.findById(requestID)
+                        .orElseThrow(() -> new ResourceNotFoundException(
+                                "Admission Request not found for ID: " + requestID));
+        entity.setStatus(Status.valueOf(status));
+        admissionRequestRepo.save(entity);
+        return toDTO(entity);
     }
 
     // ── Mapping helper ────────────────────────────────────────────────────────

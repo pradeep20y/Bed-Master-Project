@@ -4,8 +4,10 @@ import com.bedmaster.module.module_2.dto.FacilityRequestDTO;
 import com.bedmaster.module.module_2.dto.FacilityResponseDTO;
 import com.bedmaster.module.module_2.service.FacilityService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
@@ -44,5 +46,18 @@ public class FacilityController {
     public FacilityResponseDTO createFacility(
             @Valid @RequestBody FacilityRequestDTO dto) {
         return facilityService.saveFacility(dto);
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @Operation(
+            summary = "Delete a facility",
+            description = "Cascades through and removes the facility's units, rooms, and beds."
+    )
+    @DeleteMapping("/{facilityId}")
+    public ResponseEntity<Void> deleteFacility(
+            @Parameter(description = "Facility ID", example = "10")
+            @PathVariable Long facilityId) {
+        facilityService.deleteFacility(facilityId);
+        return ResponseEntity.noContent().build();
     }
 }

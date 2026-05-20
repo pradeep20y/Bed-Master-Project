@@ -9,9 +9,13 @@ public interface AdmissionRequestService {
 
     AdmissionResponse createAdmissionRequest(AdmissionRequest dto);
 
+    List<AdmissionResponse> getAllAdmissions();
+
     List<AdmissionResponse> getAdmissionData(Long requestID);
 
     String deleteAdmission(Long requestID);
 
     String updateLamaFlag(Long requestID, String lamaFlag);
+
+    AdmissionResponse updateStatus(Long requestID, String status);
 }

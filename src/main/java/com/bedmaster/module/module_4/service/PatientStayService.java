@@ -1,31 +1,28 @@
-// Purpose: business logic for reading patient stays, discharging patients, and reporting bed status.
-// Changed: package moved from com.bedmaster.bed_service.service to com.bedmaster.module.module_4.service;
-//          DTO/entity/enum/repository imports updated to the module_4 namespace;
-//          ResourceNotFoundException and BadRequestException now sourced from
-//          com.bedmaster.module.common.exceptions (the local module_4 copies were deleted);
-//          Lombok-generated getters updated for the renamed camelCase PatientStay fields
-//          (getStayID, getPatientID, getAdmissionDate, getCurrentUnitID, getCurrentBedID,
-//           getAttendingProviderID);
-//          dischargePatient now publishes PatientDischargedEvent so module_7 can auto-create
-//          a BedRelease (which in turn fires BedReleasedEvent and notifies EVS via module_9).
-//          ApplicationEventPublisher is injected via @RequiredArgsConstructor.
 package com.bedmaster.module.module_4.service;
 
 import com.bedmaster.module.common.events.PatientDischargedEvent;
 import com.bedmaster.module.common.exceptions.BadRequestException;
 import com.bedmaster.module.module_1.annotation.AuditLog;
 import com.bedmaster.module.common.exceptions.ResourceNotFoundException;
+import com.bedmaster.module.module_2.entity.Bed;
+import com.bedmaster.module.module_2.enums.BedStatus;
+import com.bedmaster.module.module_2.repository.BedRepository;
 import com.bedmaster.module.module_4.dto.response.BedStatusResponse;
 import com.bedmaster.module.module_4.dto.response.PatientStayResponse;
 import com.bedmaster.module.module_4.entity.PatientStay;
 import com.bedmaster.module.module_4.enums.StayStatus;
 import com.bedmaster.module.module_4.repository.PatientStayRepository;
+import com.bedmaster.module.module_6.entity.CleanRequest;
+import com.bedmaster.module.module_6.enums.CleanRequestType;
+import com.bedmaster.module.module_6.enums.CleanStatus;
+import com.bedmaster.module.module_6.repository.CleanRequestRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
 import java.util.List;
 
 @Slf4j
@@ -34,6 +31,8 @@ import java.util.List;
 public class PatientStayService {
 
     private final PatientStayRepository patientStayRepository;
+    private final BedRepository bedRepository;
+    private final CleanRequestRepository cleanRequestRepository;
     private final ApplicationEventPublisher eventPublisher;
 
     public List<PatientStayResponse> getAllPatientStays() {
@@ -60,12 +59,32 @@ public class PatientStayService {
         }
         stay.setStatus(StayStatus.DISCHARGED);
         PatientStay saved = patientStayRepository.save(stay);
-        PatientStayResponse response = toResponse(saved);
         log.info("Patient with stay id {} successfully discharged from bed {}", stayId, saved.getCurrentBedID());
 
-        // Trigger downstream BedRelease creation in module_7. The listener runs synchronously
-        // in this transaction, so a failure to create the release rolls back the discharge —
-        // ensuring PatientStay.DISCHARGED and BedRelease never drift apart.
+        if (saved.getCurrentBedID() != null) {
+            bedRepository.findById(saved.getCurrentBedID()).ifPresent(bed -> {
+                if (bed.getStatus() == BedStatus.OCCUPIED) {
+                    bed.setStatus(BedStatus.DIRTY);
+                    bedRepository.save(bed);
+                    log.info("Bed {} set to DIRTY after discharge of stay {}", bed.getBedID(), stayId);
+                }
+                // Automatically queue a clean request so EVS sees it immediately.
+                // Only create one if no active (Queued or InProgress) request exists for this bed.
+                List<CleanRequest> active = cleanRequestRepository.findByBedIDAndStatusIn(
+                        bed.getBedID(), List.of(CleanStatus.Queued, CleanStatus.InProgress));
+                if (active.isEmpty()) {
+                    cleanRequestRepository.save(CleanRequest.builder()
+                            .bedID(bed.getBedID())
+                            .requestType(CleanRequestType.DischargeClean)
+                            .requestedBy(0L)
+                            .requestedDate(Instant.now())
+                            .status(CleanStatus.Queued)
+                            .build());
+                    log.info("CleanRequest auto-created for bed {} after discharge of stay {}", bed.getBedID(), stayId);
+                }
+            });
+        }
+
         eventPublisher.publishEvent(new PatientDischargedEvent(
                 this,
                 saved.getStayID(),
@@ -73,7 +92,7 @@ public class PatientStayService {
                 saved.getCurrentUnitID()
         ));
 
-        return response;
+        return toResponse(saved);
     }
 
     public BedStatusResponse getBedStatus(Long bedId) {

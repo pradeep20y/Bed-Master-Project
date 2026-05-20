@@ -20,6 +20,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
 import java.time.Instant;
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -30,6 +31,11 @@ public class CleanRequestService {
     private final RoomRepository roomRepo;
     private final ApplicationEventPublisher eventPublisher;
     private final Clock clock = Clock.systemUTC();
+
+    @Transactional(readOnly = true)
+    public List<CleanRequestResponseDTO> getAllCleanRequests() {
+        return cleanRepo.findAll().stream().map(this::toDto).toList();
+    }
 
     @AuditLog(action = "CREATE_CLEAN_REQUEST")
     public CleanRequestResponseDTO createCleanRequest(CreateCleanRequestDTO dto) {
@@ -57,10 +63,17 @@ public class CleanRequestService {
         }
         cr.setStatus(CleanStatus.InProgress);
         cr.setStartDate(Instant.now(clock));
+        bedRepo.findById(cr.getBedID()).ifPresent(bed -> {
+            if (bed.getStatus() == BedStatus.DIRTY) {
+                bed.setStatus(BedStatus.CLEANING);
+                bedRepo.save(bed);
+            }
+        });
         return toDto(cleanRepo.save(cr));
     }
 
     @AuditLog(action = "COMPLETE_CLEAN")
+    @Transactional
     public CleanRequestResponseDTO completeClean(Long cleanID, CompleteCleanDTO dto) {
         CleanRequest cr = cleanRepo.findById(cleanID)
                 .orElseThrow(() -> new NotFoundException("Clean request not found"));
@@ -76,7 +89,7 @@ public class CleanRequestService {
 
         Bed bed = bedRepo.findById(cr.getBedID())
                 .orElseThrow(() -> new NotFoundException("Bed not found for clean request"));
-        if (bed.getStatus() == BedStatus.CLEANING) {
+        if (bed.getStatus() == BedStatus.CLEANING || bed.getStatus() == BedStatus.DIRTY) {
             bed.setStatus(BedStatus.AVAILABLE);
             bedRepo.save(bed);
         }

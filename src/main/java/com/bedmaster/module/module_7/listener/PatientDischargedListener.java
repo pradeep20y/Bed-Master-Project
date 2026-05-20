@@ -10,24 +10,32 @@ package com.bedmaster.module.module_7.listener;
 import com.bedmaster.module.common.events.PatientDischargedEvent;
 import com.bedmaster.module.module_7.dto.BedReleaseRequestDTO;
 import com.bedmaster.module.module_7.service.BedReleaseService;
-import org.springframework.context.event.EventListener;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.event.TransactionPhase;
+import org.springframework.transaction.event.TransactionalEventListener;
 
+@Slf4j
 @Component
+@RequiredArgsConstructor
 public class PatientDischargedListener {
 
     private final BedReleaseService bedReleaseService;
 
-    public PatientDischargedListener(BedReleaseService bedReleaseService) {
-        this.bedReleaseService = bedReleaseService;
-    }
-
-    @EventListener
+    // AFTER_COMMIT: fires only after the discharge transaction commits successfully.
+    // This means a BedRelease failure can never roll back the discharge itself.
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void onPatientDischarged(PatientDischargedEvent event) {
-        BedReleaseRequestDTO dto = new BedReleaseRequestDTO();
-        dto.setStayID(event.getStayID());
-        dto.setBedID(event.getBedId());
-        dto.setUnitId(event.getUnitId());
-        bedReleaseService.createRelease(dto);
+        try {
+            BedReleaseRequestDTO dto = new BedReleaseRequestDTO();
+            dto.setStayID(event.getStayID());
+            dto.setBedID(event.getBedId());
+            dto.setUnitId(event.getUnitId());
+            bedReleaseService.createRelease(dto);
+        } catch (Exception e) {
+            // BedRelease is a log/audit record — log the failure but never block the discharge.
+            log.warn("BedRelease creation failed for stay {} (non-fatal): {}", event.getStayID(), e.getMessage());
+        }
     }
 }

@@ -35,6 +35,14 @@ public class BedOOSService {
     private final ApplicationEventPublisher eventPublisher;
     private final Clock clock = Clock.systemUTC();
 
+    @Transactional(readOnly = true)
+    public List<BedOOSResponseDTO> getAllActiveOOS() {
+        return oosRepo.findAll().stream()
+                .filter(o -> o.getStatus() == OOSStatus.Active)
+                .map(this::toDto)
+                .toList();
+    }
+
     @AuditLog(action = "CREATE_BED_OOS")
     public BedOOSResponseDTO createBedOOS(CreateBedOOSDTO dto) {
         Bed bed = bedRepo.findById(dto.bedID())

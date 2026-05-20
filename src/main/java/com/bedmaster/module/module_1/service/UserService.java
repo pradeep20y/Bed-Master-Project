@@ -81,7 +81,7 @@ public class UserService {
         );
 
         user = userRepo.save(user);
-        return new UserResponse(user.getName(), user.getRole(), user.getPhone(), user.getEmail());
+        return new UserResponse(user.getId(), user.getName(), user.getRole(), user.getPhone(), user.getEmail());
     }
 
     // --- READ (GET) ---
@@ -89,18 +89,18 @@ public class UserService {
     public List<UserResponse> getUser() {
         List<User> user = userRepo.findAll();
         return userRepo.findAll().stream()
-                .map(u -> new UserResponse(u.getName(), u.getRole(), u.getPhone(), u.getEmail()))
+                .map(u -> new UserResponse(u.getId(), u.getName(), u.getRole(), u.getPhone(), u.getEmail()))
                 .collect(Collectors.toList());
     }
     public UserResponse getUserByEmail(String email) {
         User existingUser = userRepo.findByEmail(email)
                 .orElseThrow(() -> new RuntimeException("User not found with email: " + email));
-        return new UserResponse(existingUser.getName(), existingUser.getRole(), existingUser.getPhone(), existingUser.getEmail());
+        return new UserResponse(existingUser.getId(), existingUser.getName(), existingUser.getRole(), existingUser.getPhone(), existingUser.getEmail());
     }
     public UserResponse getUser(Long id) throws UserNotFoundException {
         User user = userRepo.findById(id)
                 .orElseThrow(() -> new UserNotFoundException("User not found with id: " + id));
-        return new UserResponse(user.getName(), user.getRole(), user.getPhone(), user.getEmail());
+        return new UserResponse(user.getId(), user.getName(), user.getRole(), user.getPhone(), user.getEmail());
     }
 
     // --- UPDATE (PUT / PATCH) ---
@@ -119,7 +119,7 @@ public class UserService {
         }
 
         existingUser = userRepo.save(existingUser);
-        return new UserResponse(existingUser.getName(), existingUser.getRole(), existingUser.getPhone(), existingUser.getEmail());
+        return new UserResponse(existingUser.getId(), existingUser.getName(), existingUser.getRole(), existingUser.getPhone(), existingUser.getEmail());
     }
 
     @Transactional
@@ -131,7 +131,7 @@ public class UserService {
         objectMapper.setSerializationInclusion(JsonInclude.Include.NON_NULL);
         objectMapper.updateValue(existingUser, patchRequest);
         User user = userRepo.save(existingUser);
-        return new UserResponse(user.getName(), user.getRole(), user.getPhone(), user.getEmail());
+        return new UserResponse(user.getId(), user.getName(), user.getRole(), user.getPhone(), user.getEmail());
     }
 
     // --- DELETE ---

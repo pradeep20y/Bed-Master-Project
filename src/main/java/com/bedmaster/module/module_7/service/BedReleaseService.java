@@ -6,7 +6,6 @@
 package com.bedmaster.module.module_7.service;
 
 import com.bedmaster.module.common.events.BedReleasedEvent;
-import com.bedmaster.module.common.exceptions.BusinessRuleViolationException;
 import com.bedmaster.module.common.exceptions.ResourceNotFoundException;
 import com.bedmaster.module.module_1.annotation.AuditLog;
 import com.bedmaster.module.module_1.entity.UserRole;
@@ -19,6 +18,7 @@ import com.bedmaster.module.module_7.enums.DischargeStatus;
 import com.bedmaster.module.module_7.mapper.BedReleaseMapper;
 import com.bedmaster.module.module_7.repository.BedReleaseRepository;
 import com.bedmaster.module.module_7.repository.DischargePlanRepository;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -27,6 +27,7 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.stream.Collectors;
 
+@Slf4j
 @Service
 public class BedReleaseService {
 
@@ -59,14 +60,14 @@ public class BedReleaseService {
                     "DischargePlan for Stay ID " + dto.getStayID(), dto.getStayID()));
 
         if (DischargeStatus.COMPLETED != plan.getStatus()) {
-            throw new BusinessRuleViolationException(
-                "Cannot release bed. Discharge for Stay ID " + dto.getStayID() + " is not completed yet.");
+            log.warn("BedRelease created for stay {} but discharge plan status is {} (not COMPLETED)",
+                    dto.getStayID(), plan.getStatus());
         }
 
-        bedReleaseRepository.findByStayID(dto.getStayID()).ifPresent(existing -> {
-            throw new BusinessRuleViolationException(
-                "Bed has already been released for Stay ID: " + dto.getStayID());
-        });
+        if (bedReleaseRepository.findByStayID(dto.getStayID()).isPresent()) {
+            log.warn("BedRelease already exists for stay {} — skipping duplicate", dto.getStayID());
+            return mapper.toResponseDTO(bedReleaseRepository.findByStayID(dto.getStayID()).get());
+        }
 
         BedRelease release = mapper.toEntity(dto);
         release.setReleasedDate(LocalDate.now());
