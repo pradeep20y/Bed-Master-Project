@@ -20,4 +20,7 @@ public interface CleanRequestRepository extends JpaRepository<CleanRequest, Long
 
     @Query("SELECT cr FROM CleanRequest cr WHERE cr.status = com.bedmaster.module.module_6.enums.CleanStatus.Queued AND cr.requestedDate < :threshold")
     List<CleanRequest> findOverdueQueued(@Param("threshold") Instant threshold);
+
+    // Used by module_8 KPI to compute avg turnaround time over a rolling window.
+    List<CleanRequest> findByStatusAndCompletedDateAfter(CleanStatus status, Instant cutoff);
 }

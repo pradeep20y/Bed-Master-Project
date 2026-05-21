@@ -5,8 +5,14 @@
 package com.bedmaster.module.module_4.repository;
 
 import com.bedmaster.module.module_4.entity.PatientStay;
+import com.bedmaster.module.module_4.enums.StayStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
+
+import java.util.List;
 
 public interface PatientStayRepository extends JpaRepository<PatientStay, Long> {
     PatientStay findByCurrentBedID(Long bedId);
+
+    // Used by module_8 KPI to compute avg length-of-stay across completed stays.
+    List<PatientStay> findByStatus(StayStatus status);
 }
