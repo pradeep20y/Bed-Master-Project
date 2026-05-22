@@ -67,7 +67,14 @@ spring.datasource.password=user
 
 If your MySQL credentials are different, edit those three lines.
 
-### 3. (Optional) Override the JWT secret
+### 3. (Optional) Seed sample data
+For a quick demo with realistic data, run the included SQL seed against `bedmaster_dev`:
+```bash
+mysql -u root -p bedmaster_dev < hospital_seed.sql
+```
+This creates **1 facility, 6 units, 60 rooms, 600 beds** so Module 8's KPI dashboard shows real occupancy numbers right away. Without this, you'd need to create the facility hierarchy manually before Module 8 has anything to count.
+
+### 4. (Optional) Override the JWT secret
 For local development the default in `application.properties` is fine. For anything beyond dev, override:
 ```properties
 spring.app.jwtSecret=<your-base64-encoded-secret-at-least-256-bits>
@@ -131,12 +138,18 @@ TOKEN=$(curl -s -X POST http://localhost:8085/signin \
 curl -H "Authorization: Bearer $TOKEN" http://localhost:8085/ops/reports/latest
 ```
 
-### Postman collections
-Four Postman collections live at the repo root:
-- `BedMaster-Integrated.postman_collection.json` — end-to-end flow
-- `BedMaster-Module3-5.postman_collection.json` — admission, triage, routing
-- `BedMaster-EVS-Notification.postman_collection.json` — EVS and notifications
-- `EVS_Module6.postman_collection.json` — cleaning and OOS
+### Postman
+A single end-to-end collection plus its environment file are checked into the project root:
+
+| File | Purpose |
+|---|---|
+| `BedMaster_Environment.postman_environment.json` | Defines `baseUrl` and the variables that get auto-populated as the collection runs (tokens, user IDs, entity IDs) |
+| `BedMaster_FullFlow.postman_collection.json` | Complete end-to-end flow covering all 9 modules — signs in 6 role users (Admin, Charge Nurse, EVS, Bed Manager, Admissions, Operations) and exercises auth → unit assignment → admission → routing → bed assignment → discharge → release → notifications |
+
+**To use:**
+1. Import both files into Postman (File → Import)
+2. In the top-right environment dropdown, select **"BedMaster - Local"**
+3. Run requests in order from the top of the collection — each step auto-captures tokens and IDs into the environment for the next steps, so no manual variable entry is needed
 
 ---
 
