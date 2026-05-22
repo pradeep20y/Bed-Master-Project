@@ -21,7 +21,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/patients/stays")
 @RequiredArgsConstructor
-@Tag(name = "Patient Stay", description = "APIs for managing patient stays, discharges, and bed status")
+@Tag(name = "Patient Stays", description = "APIs for managing patient stays, discharges, and bed status")
 public class PatientStayController {
 
     private final PatientStayService patientStayService;

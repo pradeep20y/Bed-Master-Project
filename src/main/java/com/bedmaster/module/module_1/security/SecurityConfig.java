@@ -52,7 +52,8 @@ public class SecurityConfig {
 
         http.authorizeHttpRequests(authorizeRequest -> authorizeRequest
                 .requestMatchers("/signin", "/signup", "/ping",
-                        "/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**").permitAll()
+                        "/swagger-ui/**", "/swagger-ui.html",
+                        "/v3/api-docs/**", "/api-docs/**", "/api-docs.yaml").permitAll()
                 .anyRequest().authenticated());
 
         http.sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS));
