@@ -1,0 +1,1209 @@
+{
+  "info": {
+    "name": "BedMaster - Full Flow (Revised)",
+    "_postman_id": "bedmaster-full-flow-2026",
+    "description": "Complete end-to-end flow. Run in order. Each signin captures its own token and userId automatically. No manual ID entry needed.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8085", "type": "string" }
+  ],
+  "item": [
+
+    {
+      "name": "Phase 1 - Authentication",
+      "item": [
+        {
+          "name": "1.1 Health Check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/ping", "host": ["{{baseUrl}}"], "path": ["ping"] }
+          }
+        },
+        {
+          "name": "1.2 Signup - Admin",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Admin User\",\n  \"email\": \"admin@bedmaster.com\",\n  \"phone\": \"9000000001\",\n  \"password\": \"Admin@1234\",\n  \"role\": \"ROLE_ADMIN\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/signup", "host": ["{{baseUrl}}"], "path": ["signup"] }
+          }
+        },
+        {
+          "name": "1.3 Signup - Charge Nurse",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Charge Nurse Alice\",\n  \"email\": \"alice@bedmaster.com\",\n  \"phone\": \"9000000002\",\n  \"password\": \"Nurse@1234\",\n  \"role\": \"ROLE_CHARGE_NURSE\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/signup", "host": ["{{baseUrl}}"], "path": ["signup"] }
+          }
+        },
+        {
+          "name": "1.4 Signup - EVS Staff",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"EVS Bob\",\n  \"email\": \"bob@bedmaster.com\",\n  \"phone\": \"9000000003\",\n  \"password\": \"Evs@1234\",\n  \"role\": \"ROLE_EVS\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/signup", "host": ["{{baseUrl}}"], "path": ["signup"] }
+          }
+        },
+        {
+          "name": "1.5 Signup - Bed Manager",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Bed Manager Carol\",\n  \"email\": \"carol@bedmaster.com\",\n  \"phone\": \"9000000004\",\n  \"password\": \"Bed@1234\",\n  \"role\": \"ROLE_BED_MANAGER\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/signup", "host": ["{{baseUrl}}"], "path": ["signup"] }
+          }
+        },
+        {
+          "name": "1.6 Signup - Admissions Staff",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Admissions Dave\",\n  \"email\": \"dave@bedmaster.com\",\n  \"phone\": \"9000000005\",\n  \"password\": \"Admit@1234\",\n  \"role\": \"ROLE_ADMISSIONS\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/signup", "host": ["{{baseUrl}}"], "path": ["signup"] }
+          }
+        },
+        {
+          "name": "1.7 Signup - Operations",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Operations Eve\",\n  \"email\": \"eve@bedmaster.com\",\n  \"phone\": \"9000000006\",\n  \"password\": \"Ops@1234\",\n  \"role\": \"ROLE_OPERATIONS\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/signup", "host": ["{{baseUrl}}"], "path": ["signup"] }
+          }
+        },
+        {
+          "name": "1.8 Signin - Admin (sets adminToken + adminUserId + token)",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "var res = pm.response.json();",
+                "if (res.jwtToken) {",
+                "  pm.environment.set('adminToken', res.jwtToken);",
+                "  pm.environment.set('adminUserId', res.userId);",
+                "  pm.environment.set('token', res.jwtToken);",
+                "  pm.environment.set('userId', res.userId);",
+                "  console.log('Admin signed in. userId:', res.userId);",
+                "}"
+              ],
+              "type": "text/javascript"
+            }
+          }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@bedmaster.com\",\n  \"password\": \"Admin@1234\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/signin", "host": ["{{baseUrl}}"], "path": ["signin"] }
+          }
+        },
+        {
+          "name": "1.9 Signin - Charge Nurse (sets nurseToken + nurseUserId)",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "var res = pm.response.json();",
+                "if (res.jwtToken) {",
+                "  pm.environment.set('nurseToken', res.jwtToken);",
+                "  pm.environment.set('nurseUserId', res.userId);",
+                "  console.log('Nurse signed in. userId:', res.userId);",
+                "}"
+              ],
+              "type": "text/javascript"
+            }
+          }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"alice@bedmaster.com\",\n  \"password\": \"Nurse@1234\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/signin", "host": ["{{baseUrl}}"], "path": ["signin"] }
+          }
+        },
+        {
+          "name": "1.10 Signin - EVS (sets evsToken + evsUserId)",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "var res = pm.response.json();",
+                "if (res.jwtToken) {",
+                "  pm.environment.set('evsToken', res.jwtToken);",
+                "  pm.environment.set('evsUserId', res.userId);",
+                "  console.log('EVS signed in. userId:', res.userId);",
+                "}"
+              ],
+              "type": "text/javascript"
+            }
+          }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"bob@bedmaster.com\",\n  \"password\": \"Evs@1234\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/signin", "host": ["{{baseUrl}}"], "path": ["signin"] }
+          }
+        },
+        {
+          "name": "1.11 Signin - Bed Manager (sets bedManagerToken + bedManagerUserId)",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "var res = pm.response.json();",
+                "if (res.jwtToken) {",
+                "  pm.environment.set('bedManagerToken', res.jwtToken);",
+                "  pm.environment.set('bedManagerUserId', res.userId);",
+                "  console.log('Bed Manager signed in. userId:', res.userId);",
+                "}"
+              ],
+              "type": "text/javascript"
+            }
+          }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"carol@bedmaster.com\",\n  \"password\": \"Bed@1234\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/signin", "host": ["{{baseUrl}}"], "path": ["signin"] }
+          }
+        },
+        {
+          "name": "1.12 Signin - Admissions (sets admissionsToken + admissionsUserId)",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "var res = pm.response.json();",
+                "if (res.jwtToken) {",
+                "  pm.environment.set('admissionsToken', res.jwtToken);",
+                "  pm.environment.set('admissionsUserId', res.userId);",
+                "  console.log('Admissions signed in. userId:', res.userId);",
+                "}"
+              ],
+              "type": "text/javascript"
+            }
+          }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"dave@bedmaster.com\",\n  \"password\": \"Admit@1234\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/signin", "host": ["{{baseUrl}}"], "path": ["signin"] }
+          }
+        }
+      ]
+    },
+
+    {
+      "name": "Phase 2 - Admin User Management",
+      "item": [
+        {
+          "name": "2.1 Get All Users",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": { "raw": "{{baseUrl}}/admin/getUsers", "host": ["{{baseUrl}}"], "path": ["admin", "getUsers"] }
+          }
+        },
+        {
+          "name": "2.2 Get User by ID (admin)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": { "raw": "{{baseUrl}}/admin/getUsers/{{adminUserId}}", "host": ["{{baseUrl}}"], "path": ["admin", "getUsers", "{{adminUserId}}"] }
+          }
+        },
+        {
+          "name": "2.3 Update User Role (patch nurse to BED_MANAGER role)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"role\": \"ROLE_CHARGE_NURSE\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/admin/updateUserRole/alice@bedmaster.com", "host": ["{{baseUrl}}"], "path": ["admin", "updateUserRole", "alice@bedmaster.com"] }
+          }
+        },
+        {
+          "name": "2.4 Update User Details",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Admin User\",\n  \"email\": \"admin@bedmaster.com\",\n  \"phone\": \"9000000001\",\n  \"password\": \"Admin@1234\",\n  \"role\": \"ROLE_ADMIN\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/admin/updateUsers/{{adminUserId}}", "host": ["{{baseUrl}}"], "path": ["admin", "updateUsers", "{{adminUserId}}"] }
+          }
+        }
+      ]
+    },
+
+    {
+      "name": "Phase 3 - Facility Setup (Facility → Unit → Room → Bed)",
+      "item": [
+        {
+          "name": "3.1 Create Facility",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "var res = pm.response.json();",
+                "if (res.facilityID) {",
+                "  pm.environment.set('facilityId', res.facilityID);",
+                "  console.log('facilityId captured:', res.facilityID);",
+                "}"
+              ],
+              "type": "text/javascript"
+            }
+          }],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"City General Hospital\",\n  \"campus\": \"Main Campus\",\n  \"status\": \"ACTIVE\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/facilities", "host": ["{{baseUrl}}"], "path": ["api", "facilities"] }
+          }
+        },
+        {
+          "name": "3.2 Get All Facilities",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": { "raw": "{{baseUrl}}/api/facilities", "host": ["{{baseUrl}}"], "path": ["api", "facilities"] }
+          }
+        },
+        {
+          "name": "3.3 Create Unit",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "var res = pm.response.json();",
+                "if (res.unitID) {",
+                "  pm.environment.set('unitId', res.unitID);",
+                "  console.log('unitId captured:', res.unitID);",
+                "}"
+              ],
+              "type": "text/javascript"
+            }
+          }],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"facilityID\": {{facilityId}},\n  \"name\": \"ICU North Wing\",\n  \"specialty\": \"ICU\",\n  \"capacity\": 20,\n  \"status\": \"ACTIVE\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/units", "host": ["{{baseUrl}}"], "path": ["api", "units"] }
+          }
+        },
+        {
+          "name": "3.4 Get Units by Facility",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/units?facilityId={{facilityId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "units"],
+              "query": [{ "key": "facilityId", "value": "{{facilityId}}" }]
+            }
+          }
+        },
+        {
+          "name": "3.5 Update Unit Status",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"status\": \"ACTIVE\"\n}" },
+            "url": { "raw": "{{baseUrl}}/api/units/{{unitId}}/status", "host": ["{{baseUrl}}"], "path": ["api", "units", "{{unitId}}", "status"] }
+          }
+        },
+        {
+          "name": "3.6 Create Room",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "var res = pm.response.json();",
+                "if (res.roomID) {",
+                "  pm.environment.set('roomId', res.roomID);",
+                "  console.log('roomId captured:', res.roomID);",
+                "}"
+              ],
+              "type": "text/javascript"
+            }
+          }],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"unitID\": {{unitId}},\n  \"roomNumber\": \"101\",\n  \"gender\": \"MIXED\",\n  \"status\": \"AVAILABLE\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/rooms", "host": ["{{baseUrl}}"], "path": ["api", "rooms"] }
+          }
+        },
+        {
+          "name": "3.7 Get Rooms by Unit",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/rooms?unitId={{unitId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "rooms"],
+              "query": [{ "key": "unitId", "value": "{{unitId}}" }]
+            }
+          }
+        },
+        {
+          "name": "3.8 Update Room Status",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"status\": \"AVAILABLE\"\n}" },
+            "url": { "raw": "{{baseUrl}}/api/rooms/{{roomId}}/status", "host": ["{{baseUrl}}"], "path": ["api", "rooms", "{{roomId}}", "status"] }
+          }
+        },
+        {
+          "name": "3.9 Create Bed",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "var res = pm.response.json();",
+                "if (res.bedId) {",
+                "  pm.environment.set('bedId', res.bedId);",
+                "  console.log('bedId captured:', res.bedId);",
+                "}"
+              ],
+              "type": "text/javascript"
+            }
+          }],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"roomID\": {{roomId}},\n  \"bedNumber\": \"B-01\",\n  \"bedType\": \"ICU\",\n  \"status\": \"AVAILABLE\",\n  \"attributes\": {\n    \"telemetry\": true,\n    \"bariatric\": false,\n    \"oxygen\": true\n  }\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/beds", "host": ["{{baseUrl}}"], "path": ["api", "beds"] }
+          }
+        },
+        {
+          "name": "3.10 Get Beds by Room",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/beds?roomId={{roomId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "beds"],
+              "query": [{ "key": "roomId", "value": "{{roomId}}" }]
+            }
+          }
+        },
+        {
+          "name": "3.11 Check Bed Readiness",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{bedManagerToken}}" }],
+            "url": { "raw": "{{baseUrl}}/api/beds/{{bedId}}/readiness", "host": ["{{baseUrl}}"], "path": ["api", "beds", "{{bedId}}", "readiness"] }
+          }
+        },
+        {
+          "name": "3.12 Get Available Beds for Routing",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{bedManagerToken}}" }],
+            "url": { "raw": "{{baseUrl}}/api/beds/available-for-routing", "host": ["{{baseUrl}}"], "path": ["api", "beds", "available-for-routing"] }
+          }
+        },
+        {
+          "name": "3.13 Update Bed Status",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"status\": \"AVAILABLE\"\n}" },
+            "url": { "raw": "{{baseUrl}}/api/beds/{{bedId}}/status", "host": ["{{baseUrl}}"], "path": ["api", "beds", "{{bedId}}", "status"] }
+          }
+        },
+        {
+          "name": "3.14 Assign User to Unit",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"unitId\": {{unitId}},\n  \"primary\": true\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/admin/users/{{adminUserId}}/units", "host": ["{{baseUrl}}"], "path": ["admin", "users", "{{adminUserId}}", "units"] }
+          }
+        },
+        {
+          "name": "3.15 Get Users in Unit",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": { "raw": "{{baseUrl}}/admin/units/{{unitId}}/users", "host": ["{{baseUrl}}"], "path": ["admin", "units", "{{unitId}}", "users"] }
+          }
+        },
+        {
+          "name": "3.16 Get Units for User",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": { "raw": "{{baseUrl}}/admin/users/{{adminUserId}}/units", "host": ["{{baseUrl}}"], "path": ["admin", "users", "{{adminUserId}}", "units"] }
+          }
+        }
+      ]
+    },
+
+    {
+      "name": "Phase 4 - Admission & Triage",
+      "item": [
+        {
+          "name": "4.1 Create Admission Request",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "var res = pm.response.json();",
+                "if (res.requestID) {",
+                "  pm.environment.set('requestId', res.requestID);",
+                "  console.log('requestId captured:', res.requestID);",
+                "}"
+              ],
+              "type": "text/javascript"
+            }
+          }],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{admissionsToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"gender\": \"MALE\",\n  \"patientAge\": 52,\n  \"requestSpeciality\": \"ICU\",\n  \"source\": \"Emergency\",\n  \"priority\": \"Routine\",\n  \"isolationFlag\": \"None\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/admission/request", "host": ["{{baseUrl}}"], "path": ["admission", "request"] }
+          }
+        },
+        {
+          "name": "4.2 Get Admission by Request ID",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{admissionsToken}}" }],
+            "url": { "raw": "{{baseUrl}}/admission/data/{{requestId}}", "host": ["{{baseUrl}}"], "path": ["admission", "data", "{{requestId}}"] }
+          }
+        },
+        {
+          "name": "4.3 Update LAMA Flag",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Authorization", "value": "Bearer {{admissionsToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/admission/{{requestId}}/lama?flag=LAMA",
+              "host": ["{{baseUrl}}"],
+              "path": ["admission", "{{requestId}}", "lama"],
+              "query": [{ "key": "flag", "value": "LAMA" }]
+            }
+          }
+        },
+        {
+          "name": "4.4 Reset LAMA Flag to None",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Authorization", "value": "Bearer {{admissionsToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/admission/{{requestId}}/lama?flag=None",
+              "host": ["{{baseUrl}}"],
+              "path": ["admission", "{{requestId}}", "lama"],
+              "query": [{ "key": "flag", "value": "None" }]
+            }
+          }
+        },
+        {
+          "name": "4.5 Create Triage Notes",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "var res = pm.response.json();",
+                "if (res.triageID) {",
+                "  pm.environment.set('triageId', res.triageID);",
+                "  console.log('triageId captured:', res.triageID);",
+                "}"
+              ],
+              "type": "text/javascript"
+            }
+          }],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{nurseToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"assessedBy\": \"Charge Nurse Alice\",\n  \"notes\": \"Patient presents with chest pain. Vitals stable. ECG shows sinus rhythm.\",\n  \"temperature\": 98.6,\n  \"heartRate\": 88,\n  \"oxygenSaturation\": 97.5,\n  \"bloodPressure\": \"128/84\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/triage/notes/{{requestId}}", "host": ["{{baseUrl}}"], "path": ["triage", "notes", "{{requestId}}"] }
+          }
+        },
+        {
+          "name": "4.6 Get Triage Notes by Request ID",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{nurseToken}}" }],
+            "url": { "raw": "{{baseUrl}}/triage/notes/{{requestId}}", "host": ["{{baseUrl}}"], "path": ["triage", "notes", "{{requestId}}"] }
+          }
+        }
+      ]
+    },
+
+    {
+      "name": "Phase 5 - Routing Engine",
+      "item": [
+        {
+          "name": "5.1 Get Active Routing Rules",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{bedManagerToken}}" }],
+            "url": { "raw": "{{baseUrl}}/api/v1/routing/rules", "host": ["{{baseUrl}}"], "path": ["api", "v1", "routing", "rules"] }
+          }
+        },
+        {
+          "name": "5.2 Check Bed Safety (single bed validation)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{bedManagerToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/routing/check-safety?bedId={{bedId}}&isolation=None&device=NONE&lama=NONE&gender=MALE&roomPolicy=MIXED&bedUnit=ICU&attributes=telemetry",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "routing", "check-safety"],
+              "query": [
+                { "key": "bedId", "value": "{{bedId}}" },
+                { "key": "isolation", "value": "None" },
+                { "key": "device", "value": "NONE" },
+                { "key": "lama", "value": "NONE" },
+                { "key": "gender", "value": "MALE" },
+                { "key": "roomPolicy", "value": "MIXED" },
+                { "key": "bedUnit", "value": "ICU" },
+                { "key": "attributes", "value": "telemetry" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "5.3 Get Routing Payload for Admission",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{bedManagerToken}}" }],
+            "url": { "raw": "{{baseUrl}}/admission/{{requestId}}/routing-payload", "host": ["{{baseUrl}}"], "path": ["admission", "{{requestId}}", "routing-payload"] }
+          }
+        },
+        {
+          "name": "5.4 Find Safe Beds for Admission",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{bedManagerToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": { "raw": "{{baseUrl}}/admission/{{requestId}}/find-safe-beds", "host": ["{{baseUrl}}"], "path": ["admission", "{{requestId}}", "find-safe-beds"] }
+          }
+        },
+        {
+          "name": "5.5 Find Safe Beds (direct routing engine)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{bedManagerToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"gender\": \"MALE\",\n  \"age\": 52,\n  \"speciality\": \"ICU\",\n  \"isolation\": \"None\",\n  \"device\": \"NONE\",\n  \"lama\": \"NONE\",\n  \"attributes\": [\"telemetry\"],\n  \"roomPolicy\": \"MIXED\",\n  \"unitType\": \"ICU\",\n  \"bedCandidates\": [\n    {\n      \"bedId\": {{bedId}},\n      \"roomId\": {{roomId}},\n      \"unitId\": {{unitId}}\n    }\n  ]\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/v1/routing/find-safe-beds", "host": ["{{baseUrl}}"], "path": ["api", "v1", "routing", "find-safe-beds"] }
+          }
+        }
+      ]
+    },
+
+    {
+      "name": "Phase 6 - Patient Stay",
+      "description": "NOTE: BedAssignmentController does not exist in the codebase. Bed assignment is done internally. Use GET all stays to capture stayId after a stay is created.",
+      "item": [
+        {
+          "name": "6.1 Get All Patient Stays (captures stayId from first result)",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "var res = pm.response.json();",
+                "if (Array.isArray(res) && res.length > 0) {",
+                "  pm.environment.set('stayId', res[0].stayId);",
+                "  console.log('stayId captured from first stay:', res[0].stayId);",
+                "} else {",
+                "  console.log('No patient stays found yet.');",
+                "}"
+              ],
+              "type": "text/javascript"
+            }
+          }],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{bedManagerToken}}" }],
+            "url": { "raw": "{{baseUrl}}/api/patients/stays", "host": ["{{baseUrl}}"], "path": ["api", "patients", "stays"] }
+          }
+        },
+        {
+          "name": "6.2 Get Patient Stay by ID",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{bedManagerToken}}" }],
+            "url": { "raw": "{{baseUrl}}/api/patients/stays/{{stayId}}", "host": ["{{baseUrl}}"], "path": ["api", "patients", "stays", "{{stayId}}"] }
+          }
+        },
+        {
+          "name": "6.3 Get Bed Occupancy Status",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{bedManagerToken}}" }],
+            "url": { "raw": "{{baseUrl}}/api/patients/stays/bed/{{bedId}}/status", "host": ["{{baseUrl}}"], "path": ["api", "patients", "stays", "bed", "{{bedId}}", "status"] }
+          }
+        }
+      ]
+    },
+
+    {
+      "name": "Phase 7 - Transfer Orders",
+      "item": [
+        {
+          "name": "7.1 Create Transfer Order",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "var res = pm.response.json();",
+                "if (res.transferId) {",
+                "  pm.environment.set('transferId', res.transferId);",
+                "  console.log('transferId captured:', res.transferId);",
+                "}"
+              ],
+              "type": "text/javascript"
+            }
+          }],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{bedManagerToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"stayId\": {{stayId}},\n  \"fromUnitId\": {{unitId}},\n  \"fromBedId\": {{bedId}},\n  \"toUnitId\": {{unitId}},\n  \"toBedId\": {{bedId}},\n  \"transferType\": \"SAME_UNIT\",\n  \"reason\": \"Clinical upgrade required\",\n  \"requestedBy\": \"Bed Manager Carol\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/transfers", "host": ["{{baseUrl}}"], "path": ["api", "transfers"] }
+          }
+        },
+        {
+          "name": "7.2 Get All Transfer Orders",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{bedManagerToken}}" }],
+            "url": { "raw": "{{baseUrl}}/api/transfers", "host": ["{{baseUrl}}"], "path": ["api", "transfers"] }
+          }
+        },
+        {
+          "name": "7.3 Get Transfer Order by ID",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{bedManagerToken}}" }],
+            "url": { "raw": "{{baseUrl}}/api/transfers/{{transferId}}", "host": ["{{baseUrl}}"], "path": ["api", "transfers", "{{transferId}}"] }
+          }
+        },
+        {
+          "name": "7.4 Approve Transfer Order",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Authorization", "value": "Bearer {{bedManagerToken}}" }],
+            "url": { "raw": "{{baseUrl}}/api/transfers/{{transferId}}/approve", "host": ["{{baseUrl}}"], "path": ["api", "transfers", "{{transferId}}", "approve"] }
+          }
+        },
+        {
+          "name": "7.5 Complete Transfer Order",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Authorization", "value": "Bearer {{bedManagerToken}}" }],
+            "url": { "raw": "{{baseUrl}}/api/transfers/{{transferId}}/complete", "host": ["{{baseUrl}}"], "path": ["api", "transfers", "{{transferId}}", "complete"] }
+          }
+        },
+        {
+          "name": "7.6 Cancel Transfer Order (use a fresh transfer, not a completed one)",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Authorization", "value": "Bearer {{bedManagerToken}}" }],
+            "url": { "raw": "{{baseUrl}}/api/transfers/{{transferId}}/cancel", "host": ["{{baseUrl}}"], "path": ["api", "transfers", "{{transferId}}", "cancel"] }
+          }
+        }
+      ]
+    },
+
+    {
+      "name": "Phase 8 - Discharge Plan & Bed Release",
+      "item": [
+        {
+          "name": "8.1 Create Discharge Plan",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "var res = pm.response.json();",
+                "if (res.dischargeID) {",
+                "  pm.environment.set('dischargeId', res.dischargeID);",
+                "  console.log('dischargeId captured:', res.dischargeID);",
+                "}"
+              ],
+              "type": "text/javascript"
+            }
+          }],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{nurseToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"stayID\": {{stayId}},\n  \"unitId\": {{unitId}},\n  \"edd\": \"2026-05-20\",\n  \"disposition\": \"Home\",\n  \"readinessChecklistJSON\": \"{\\\"medicationReady\\\":true,\\\"documentationComplete\\\":true,\\\"transportArranged\\\":false,\\\"familyNotified\\\":true}\",\n  \"status\": \"PENDING\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/discharge", "host": ["{{baseUrl}}"], "path": ["discharge"] }
+          }
+        },
+        {
+          "name": "8.2 Get All Discharge Plans",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{nurseToken}}" }],
+            "url": { "raw": "{{baseUrl}}/discharge", "host": ["{{baseUrl}}"], "path": ["discharge"] }
+          }
+        },
+        {
+          "name": "8.3 Get Discharge Plan by ID",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{nurseToken}}" }],
+            "url": { "raw": "{{baseUrl}}/discharge/{{dischargeId}}", "host": ["{{baseUrl}}"], "path": ["discharge", "{{dischargeId}}"] }
+          }
+        },
+        {
+          "name": "8.4 Update Discharge Plan (READY)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{nurseToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"stayID\": {{stayId}},\n  \"unitId\": {{unitId}},\n  \"edd\": \"2026-05-21\",\n  \"disposition\": \"Home with Home Health\",\n  \"readinessChecklistJSON\": \"{\\\"medicationReady\\\":true,\\\"documentationComplete\\\":true,\\\"transportArranged\\\":true,\\\"familyNotified\\\":true}\",\n  \"status\": \"READY\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/discharge/{{dischargeId}}", "host": ["{{baseUrl}}"], "path": ["discharge", "{{dischargeId}}"] }
+          }
+        },
+        {
+          "name": "8.5 Update Discharge Plan (COMPLETED)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{nurseToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"stayID\": {{stayId}},\n  \"unitId\": {{unitId}},\n  \"edd\": \"2026-05-21\",\n  \"disposition\": \"Home with Home Health\",\n  \"readinessChecklistJSON\": \"{\\\"medicationReady\\\":true,\\\"documentationComplete\\\":true,\\\"transportArranged\\\":true,\\\"familyNotified\\\":true}\",\n  \"status\": \"COMPLETED\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/discharge/{{dischargeId}}", "host": ["{{baseUrl}}"], "path": ["discharge", "{{dischargeId}}"] }
+          }
+        },
+        {
+          "name": "8.6 Discharge Patient from Stay",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Authorization", "value": "Bearer {{nurseToken}}" }],
+            "url": { "raw": "{{baseUrl}}/api/patients/stays/{{stayId}}/discharge", "host": ["{{baseUrl}}"], "path": ["api", "patients", "stays", "{{stayId}}", "discharge"] }
+          }
+        },
+        {
+          "name": "8.7 Create Bed Release (Admin override — auto-triggered normally)",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "var res = pm.response.json();",
+                "if (res.releaseID) {",
+                "  pm.environment.set('releaseId', res.releaseID);",
+                "  console.log('releaseId captured:', res.releaseID);",
+                "}"
+              ],
+              "type": "text/javascript"
+            }
+          }],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"stayID\": {{stayId}},\n  \"bedID\": {{bedId}},\n  \"unitId\": {{unitId}}\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/bedrelease", "host": ["{{baseUrl}}"], "path": ["bedrelease"] }
+          }
+        },
+        {
+          "name": "8.8 Get All Bed Releases",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": { "raw": "{{baseUrl}}/bedrelease", "host": ["{{baseUrl}}"], "path": ["bedrelease"] }
+          }
+        },
+        {
+          "name": "8.9 Get Bed Release by ID",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": { "raw": "{{baseUrl}}/bedrelease/{{releaseId}}", "host": ["{{baseUrl}}"], "path": ["bedrelease", "{{releaseId}}"] }
+          }
+        }
+      ]
+    },
+
+    {
+      "name": "Phase 9 - EVS (OOS & Cleaning)",
+      "item": [
+        {
+          "name": "9.1 Create Bed OOS",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "var res = pm.response.json();",
+                "if (res.oosID) {",
+                "  pm.environment.set('oosId', res.oosID);",
+                "  console.log('oosId captured:', res.oosID);",
+                "}"
+              ],
+              "type": "text/javascript"
+            }
+          }],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{bedManagerToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bedID\": {{bedId}},\n  \"reason\": \"MAINTENANCE\",\n  \"notes\": \"Bed frame cracked, needs repair before use\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/bed-oos", "host": ["{{baseUrl}}"], "path": ["api", "bed-oos"] }
+          }
+        },
+        {
+          "name": "9.2 Release Bed from OOS",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{bedManagerToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"notes\": \"Repair completed, bed cleared for use\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/bed-oos/{{oosId}}/release", "host": ["{{baseUrl}}"], "path": ["api", "bed-oos", "{{oosId}}", "release"] }
+          }
+        },
+        {
+          "name": "9.3 Create Clean Request",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "var res = pm.response.json();",
+                "if (res.cleanID) {",
+                "  pm.environment.set('cleanId', res.cleanID);",
+                "  console.log('cleanId captured:', res.cleanID);",
+                "}"
+              ],
+              "type": "text/javascript"
+            }
+          }],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{evsToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bedID\": {{bedId}},\n  \"requestType\": \"DischargeClean\",\n  \"requestedBy\": \"EVS Bob\",\n  \"notes\": \"Standard discharge cleaning required\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/clean-requests", "host": ["{{baseUrl}}"], "path": ["api", "clean-requests"] }
+          }
+        },
+        {
+          "name": "9.4 Start Cleaning",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{evsToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/clean-requests/{{cleanId}}/start", "host": ["{{baseUrl}}"], "path": ["api", "clean-requests", "{{cleanId}}", "start"] }
+          }
+        },
+        {
+          "name": "9.5 Complete Cleaning",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{evsToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"notes\": \"Bed thoroughly cleaned and disinfected, ready for next patient\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/clean-requests/{{cleanId}}/complete", "host": ["{{baseUrl}}"], "path": ["api", "clean-requests", "{{cleanId}}", "complete"] }
+          }
+        }
+      ]
+    },
+
+    {
+      "name": "Phase 10 - Notifications",
+      "item": [
+        {
+          "name": "10.1 Get All Notifications for Admin",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": { "raw": "{{baseUrl}}/api/v1/notifications/user/{{adminUserId}}", "host": ["{{baseUrl}}"], "path": ["api", "v1", "notifications", "user", "{{adminUserId}}"] }
+          }
+        },
+        {
+          "name": "10.2 Get All Notifications for Bed Manager",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{bedManagerToken}}" }],
+            "url": { "raw": "{{baseUrl}}/api/v1/notifications/user/{{bedManagerUserId}}", "host": ["{{baseUrl}}"], "path": ["api", "v1", "notifications", "user", "{{bedManagerUserId}}"] }
+          }
+        },
+        {
+          "name": "10.3 Get Unread Notifications (Bed Manager)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{bedManagerToken}}" }],
+            "url": { "raw": "{{baseUrl}}/api/v1/notifications/user/{{bedManagerUserId}}/unread", "host": ["{{baseUrl}}"], "path": ["api", "v1", "notifications", "user", "{{bedManagerUserId}}", "unread"] }
+          }
+        },
+        {
+          "name": "10.4 Count Unread Notifications (Bed Manager)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{bedManagerToken}}" }],
+            "url": { "raw": "{{baseUrl}}/api/v1/notifications/user/{{bedManagerUserId}}/count", "host": ["{{baseUrl}}"], "path": ["api", "v1", "notifications", "user", "{{bedManagerUserId}}", "count"] }
+          }
+        },
+        {
+          "name": "10.5 Create Manual Notification",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "var res = pm.response.json();",
+                "if (res.notificationId) {",
+                "  pm.environment.set('notificationId', res.notificationId);",
+                "  console.log('notificationId captured:', res.notificationId);",
+                "}"
+              ],
+              "type": "text/javascript"
+            }
+          }],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": {{adminUserId}},\n  \"message\": \"Bed B-01 has been cleaned and is ready for assignment\",\n  \"category\": \"CLEANING\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/v1/notifications", "host": ["{{baseUrl}}"], "path": ["api", "v1", "notifications"] }
+          }
+        },
+        {
+          "name": "10.6 Mark Notification as Read",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": { "raw": "{{baseUrl}}/api/v1/notifications/{{notificationId}}/read", "host": ["{{baseUrl}}"], "path": ["api", "v1", "notifications", "{{notificationId}}", "read"] }
+          }
+        },
+        {
+          "name": "10.7 Dismiss Notification",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": { "raw": "{{baseUrl}}/api/v1/notifications/{{notificationId}}/dismiss", "host": ["{{baseUrl}}"], "path": ["api", "v1", "notifications", "{{notificationId}}", "dismiss"] }
+          }
+        }
+      ]
+    },
+
+    {
+      "name": "Phase 11 - Cleanup & Teardown",
+      "item": [
+        {
+          "name": "11.1 Delete Triage Note",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{nurseToken}}" }],
+            "url": { "raw": "{{baseUrl}}/triage/notes/{{triageId}}", "host": ["{{baseUrl}}"], "path": ["triage", "notes", "{{triageId}}"] }
+          }
+        },
+        {
+          "name": "11.2 Delete Admission Request",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{admissionsToken}}" }],
+            "url": { "raw": "{{baseUrl}}/admission/{{requestId}}", "host": ["{{baseUrl}}"], "path": ["admission", "{{requestId}}"] }
+          }
+        },
+        {
+          "name": "11.3 Delete Discharge Plan by ID",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{nurseToken}}" }],
+            "url": { "raw": "{{baseUrl}}/discharge/{{dischargeId}}", "host": ["{{baseUrl}}"], "path": ["discharge", "{{dischargeId}}"] }
+          }
+        },
+        {
+          "name": "11.4 Delete All Discharge Plans (Admin only)",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": { "raw": "{{baseUrl}}/discharge/all", "host": ["{{baseUrl}}"], "path": ["discharge", "all"] }
+          }
+        },
+        {
+          "name": "11.5 Remove User from Unit",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": { "raw": "{{baseUrl}}/admin/users/{{adminUserId}}/units/{{unitId}}", "host": ["{{baseUrl}}"], "path": ["admin", "users", "{{adminUserId}}", "units", "{{unitId}}"] }
+          }
+        },
+        {
+          "name": "11.6 Delete Bed Release by ID",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": { "raw": "{{baseUrl}}/bedrelease/{{releaseId}}", "host": ["{{baseUrl}}"], "path": ["bedrelease", "{{releaseId}}"] }
+          }
+        },
+        {
+          "name": "11.7 Delete User (Admin)",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": { "raw": "{{baseUrl}}/admin/deleteUsers/{{adminUserId}}", "host": ["{{baseUrl}}"], "path": ["admin", "deleteUsers", "{{adminUserId}}"] }
+          }
+        }
+      ]
+    }
+
+  ]
+}
